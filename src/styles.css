@@ -1412,12 +1412,16 @@ body {
 }
 
 .ig-cat-badge {
-  background: #64748b;
+  background: #475569;
   color: #fff;
   font-size: 0.66rem;
   font-weight: 700;
   padding: 0.1rem 0.42rem;
   border-radius: 999px;
+}
+
+.ig-cat-badge.sme {
+  background: #7c3aed;
 }
 
 .gmp-pct-sub {

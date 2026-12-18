@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import {
   API_BASE,
   getIndianFinancialYear,
@@ -48,6 +48,7 @@ export default function HomePage({
   const [gmpLoading, setGmpLoading] = useState(false);
   const [error, setError] = useState('');
   const [refreshTick, setRefreshTick] = useState(0);
+  const fetchedIdsRef = useRef(new Set());
 
   // Filters matching Screenshot 2 (Mainboard checked by default)
   const [catFilters, setCatFilters] = useState({ mainboard: true, sme: false });
@@ -98,9 +99,11 @@ export default function HomePage({
           const priceNum = parseFloat(r['Price (₹)']) || 0;
           const pctCalc = parseFloat(r['~gmp_percent_calc']) || 0;
 
-          // Instant fallback estimate when issue price is > 0 (replaced immediately once /false resolves)
+          // Cached GMP from `all` report (used immediately & permanently for Listed IPOs)
           const estGmpFromPct =
-            priceNum > 0 && pctCalc !== 0 ? Math.round((priceNum * pctCalc) / 100) : null;
+            priceNum > 0
+              ? Math.round(((priceNum * pctCalc) / 100) * 2) / 2
+              : null;
 
           return {
             id,
@@ -150,27 +153,55 @@ export default function HomePage({
     };
   }, [refreshTick]);
 
-  // Fetch exact current GMP (`ipo-gmp-read/{id}/false`) in fast parallel batches
+  // Visible rows matching active Category, Status & Name filters
+  const filteredRows = useMemo(() => {
+    const q = nameQuery.trim().toLowerCase();
+
+    return rows.filter((row) => {
+      if (catFilters.mainboard && !catFilters.sme && !row.isMainboard) return false;
+      if (catFilters.sme && !catFilters.mainboard && row.isMainboard) return false;
+
+      const statusGroup = normalizeStatusGroup(row.status);
+      if (selectedStatuses.length > 0 && !selectedStatuses.includes(statusGroup)) {
+        return false;
+      }
+
+      if (q && !row.name.toLowerCase().includes(q) && !row.id.includes(q)) {
+        return false;
+      }
+
+      return true;
+    });
+  }, [rows, catFilters, selectedStatuses, nameQuery]);
+
+  // Fetch `/false` ONLY for visible non-listed IPOs that haven't been fetched yet (never call Listed IPOs)
   useEffect(() => {
-    if (!rows.length) return;
+    if (!filteredRows.length) return;
     let cancelled = false;
 
-    const missingIds = rows
-      .map((r) => r.id)
-      .filter((id) => id && gmpMap[id] === undefined);
+    const missingIds = filteredRows
+      .filter(
+        (r) =>
+          r.id &&
+          !fetchedIdsRef.current.has(r.id) &&
+          normalizeStatusGroup(r.status) !== 'L'
+      )
+      .map((r) => r.id);
 
     if (!missingIds.length) return;
 
-    // Prioritize Mainboard & Open rows first so visible rows populate immediately
-    const prioritySet = new Set(
-      rows
-        .filter((r) => r.isMainboard || r.status === 'O' || r.status === 'CT')
+    // Prioritize Open & Closing Today first within visible non-listed rows
+    const activeSet = new Set(
+      filteredRows
+        .filter((r) => r.status === 'O' || r.status === 'CT')
         .map((r) => r.id)
     );
     const orderedIds = [
-      ...missingIds.filter((id) => prioritySet.has(id)),
-      ...missingIds.filter((id) => !prioritySet.has(id)),
+      ...missingIds.filter((id) => activeSet.has(id)),
+      ...missingIds.filter((id) => !activeSet.has(id)),
     ];
+
+    orderedIds.forEach((id) => fetchedIdsRef.current.add(id));
 
     async function fetchBatchGmp() {
       setGmpLoading(true);
@@ -185,7 +216,7 @@ export default function HomePage({
               headers: { Accept: 'application/json' },
               cache: 'no-store',
             });
-            if (!res.ok) return { id, entry: null };
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
             const top = data?.ipoGmpData?.[0];
             if (!top) return { id, entry: { gmp: null, pct: null, dir: 'N' } };
@@ -200,15 +231,18 @@ export default function HomePage({
           })
         );
 
-        if (cancelled) break;
-
         const patch = {};
-        for (const r of results) {
+        results.forEach((r, idx) => {
           if (r.status === 'fulfilled' && r.value?.id) {
             patch[r.value.id] = r.value.entry || { gmp: null, pct: null, dir: 'N' };
+          } else {
+            fetchedIdsRef.current.delete(batch[idx]);
           }
+        });
+
+        if (Object.keys(patch).length > 0) {
+          setGmpMap((prev) => ({ ...prev, ...patch }));
         }
-        setGmpMap((prev) => ({ ...prev, ...patch }));
       }
 
       if (!cancelled) {
@@ -220,8 +254,7 @@ export default function HomePage({
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rows]);
+  }, [filteredRows]);
 
   const toggleStatus = useCallback((code) => {
     setSelectedStatuses((prev) =>
@@ -236,6 +269,7 @@ export default function HomePage({
   }, []);
 
   const handleRefresh = useCallback(() => {
+    fetchedIdsRef.current.clear();
     setGmpMap({});
     setRefreshTick((t) => t + 1);
   }, []);
@@ -252,6 +286,7 @@ export default function HomePage({
 
   const getEffectiveGmp = useCallback(
     (row) => {
+      const isListed = normalizeStatusGroup(row.status) === 'L';
       const live = gmpMap[row.id];
       if (live && live.gmp !== null && live.gmp !== undefined) {
         return {
@@ -260,6 +295,17 @@ export default function HomePage({
           pct: parseFloat(live.pct) || 0,
           pctRaw: live.pct || '0.00',
           dir: live.dir || 'N',
+          loaded: true,
+        };
+      }
+      if (isListed) {
+        const gmpVal = row.fallbackGmp ?? 0;
+        return {
+          gmp: gmpVal,
+          gmpRaw: String(gmpVal),
+          pct: row.fallbackPct || 0,
+          pctRaw: (row.fallbackPct || 0).toFixed(2),
+          dir: 'N',
           loaded: true,
         };
       }
@@ -286,33 +332,12 @@ export default function HomePage({
   );
 
   const filteredAndSortedRows = useMemo(() => {
-    const q = nameQuery.trim().toLowerCase();
-
-    const filtered = rows.filter((row) => {
-      // Category filter: if only one of Mainboard/SME is checked, filter strictly to it
-      if (catFilters.mainboard && !catFilters.sme && !row.isMainboard) return false;
-      if (catFilters.sme && !catFilters.mainboard && row.isMainboard) return false;
-
-      // Status filter: normalize LP/LN -> L so the Listed filter matches all listed IPOs
-      const statusGroup = normalizeStatusGroup(row.status);
-      if (selectedStatuses.length > 0 && !selectedStatuses.includes(statusGroup)) {
-        return false;
-      }
-
-      // Name filter
-      if (q && !row.name.toLowerCase().includes(q) && !row.id.includes(q)) {
-        return false;
-      }
-
-      return true;
-    });
-
     if (sortConfig.key === 'default') {
-      return filtered;
+      return filteredRows;
     }
 
     const mult = sortConfig.dir === 'asc' ? 1 : -1;
-    return [...filtered].sort((a, b) => {
+    return [...filteredRows].sort((a, b) => {
       switch (sortConfig.key) {
         case 'name':
           return a.name.localeCompare(b.name) * mult;
@@ -333,7 +358,7 @@ export default function HomePage({
           return 0;
       }
     });
-  }, [rows, catFilters, selectedStatuses, nameQuery, sortConfig, getEffectiveGmp]);
+  }, [filteredRows, sortConfig, getEffectiveGmp]);
 
   function renderSortIcon(colKey) {
     if (sortConfig.key !== colKey) {
@@ -518,7 +543,9 @@ export default function HomePage({
                           >
                             {row.name}
                           </a>
-                          <span className="ig-cat-badge">{row.categoryBadge}</span>
+                          <span className={`ig-cat-badge ${row.isMainboard ? '' : 'sme'}`}>
+                            {row.categoryBadge}
+                          </span>
                           {st && (
                             <span
                               className="status-code-pill"

@@ -81,74 +81,58 @@ export default function IpoDetailsPage({ ipoId, onNavigateHome, onOpenGmpTrend }
   const [activeTab, setActiveTab] = useState('details');
   const [detailResp, setDetailResp] = useState(null);
   const [subRows, setSubRows] = useState([]);
+  const [subFetched, setSubFetched] = useState(false);
+  const [subLoading, setSubLoading] = useState(false);
+
   const [allotmentInfo, setAllotmentInfo] = useState(null);
+  const [allotFetched, setAllotFetched] = useState(false);
+  const [allotLoading, setAllotLoading] = useState(false);
+
   const [logoError, setLogoError] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [refreshTick, setRefreshTick] = useState(0);
 
-  // Reset tab & logo error when ipoId changes
+  // Reset tab, lazy-fetch flags & logo error when ipoId changes
   useEffect(() => {
     setActiveTab('details');
     setLogoError(false);
+    setSubRows([]);
+    setSubFetched(false);
+    setAllotmentInfo(null);
+    setAllotFetched(false);
   }, [ipoId]);
 
-  // Fetch IPO Detail + Subscription + Allotment in parallel
+  // 1. Initial Load: Fetch ONLY `ipo-detail-read` (1 single call)
   useEffect(() => {
     if (!ipoId) return;
     let cancelled = false;
 
-    async function loadAllDetails() {
+    async function loadMainDetails() {
       setLoading(true);
       setError('');
 
       try {
-        const [detailRes, subRes, allotRes] = await Promise.allSettled([
-          fetch(`${API_BASE}/ipo/ipo-detail-read/${encodeURIComponent(ipoId)}`, {
-            headers: { Accept: 'application/json' },
-            cache: 'no-store',
-          }),
-          fetch(`${API_BASE}/ipo/ipo-subscription-read/${encodeURIComponent(ipoId)}`, {
-            headers: { Accept: 'application/json' },
-            cache: 'no-store',
-          }),
-          fetch(`${API_BASE}/ipo/ipo-allotment-read/${encodeURIComponent(ipoId)}`, {
-            headers: { Accept: 'application/json' },
-            cache: 'no-store',
-          }),
-        ]);
+        const res = await fetch(`${API_BASE}/ipo/ipo-detail-read/${encodeURIComponent(ipoId)}`, {
+          headers: { Accept: 'application/json' },
+          cache: 'no-store',
+        });
 
         if (cancelled) return;
 
-        if (detailRes.status !== 'fulfilled' || !detailRes.value.ok) {
+        if (!res.ok) {
           throw new Error(`Failed to fetch details for IPO #${ipoId}`);
         }
 
-        const detJson = await detailRes.value.json();
+        const detJson = await res.json();
         if (detJson.msg !== 1 || !Array.isArray(detJson.ipoData) || !detJson.ipoData.length) {
           throw new Error(detJson.error || `No IPO details found for ID #${ipoId}`);
         }
 
         setDetailResp(detJson);
-
-        // Subscription rows (prefer dedicated endpoint, fallback to detailResp.biddingData)
-        let biddingList = detJson.biddingData?.ipoBiddingData || [];
-        if (subRes.status === 'fulfilled' && subRes.value.ok) {
-          const subJson = await subRes.value.json();
-          if (Array.isArray(subJson?.data?.ipoBiddingData) && subJson.data.ipoBiddingData.length) {
-            biddingList = subJson.data.ipoBiddingData;
-          }
-        }
-        setSubRows(biddingList);
-
-        // Allotment status details
-        if (allotRes.status === 'fulfilled' && allotRes.value.ok) {
-          const allotJson = await allotRes.value.json();
-          setAllotmentInfo(allotJson?.allotmentStatusDetails?.[0] || null);
-        } else {
-          setAllotmentInfo(null);
-        }
+        // Seed initial subscription total for the Hero Card from built-in biddingData
+        setSubRows(detJson.biddingData?.ipoBiddingData || []);
       } catch (err) {
         if (!cancelled) {
           setDetailResp(null);
@@ -161,11 +145,83 @@ export default function IpoDetailsPage({ ipoId, onNavigateHome, onOpenGmpTrend }
       }
     }
 
-    loadAllDetails();
+    loadMainDetails();
     return () => {
       cancelled = true;
     };
   }, [ipoId, refreshTick]);
+
+  // 2. Lazy Load `ipo-subscription-read` ONLY when Subscription tab is clicked
+  useEffect(() => {
+    if (!ipoId || activeTab !== 'subscription' || subFetched) return;
+    let cancelled = false;
+
+    async function loadSubscriptionTab() {
+      setSubLoading(true);
+      try {
+        const res = await fetch(
+          `${API_BASE}/ipo/ipo-subscription-read/${encodeURIComponent(ipoId)}`,
+          {
+            headers: { Accept: 'application/json' },
+            cache: 'no-store',
+          }
+        );
+        if (!cancelled && res.ok) {
+          const subJson = await res.json();
+          if (Array.isArray(subJson?.data?.ipoBiddingData) && subJson.data.ipoBiddingData.length) {
+            setSubRows(subJson.data.ipoBiddingData);
+          }
+        }
+      } catch {
+        // Keep seeded biddingData fallback if network fails
+      } finally {
+        if (!cancelled) {
+          setSubFetched(true);
+          setSubLoading(false);
+        }
+      }
+    }
+
+    loadSubscriptionTab();
+    return () => {
+      cancelled = true;
+    };
+  }, [ipoId, activeTab, subFetched]);
+
+  // 3. Lazy Load `ipo-allotment-read` ONLY when Allotment tab is clicked
+  useEffect(() => {
+    if (!ipoId || activeTab !== 'allotment' || allotFetched) return;
+    let cancelled = false;
+
+    async function loadAllotmentTab() {
+      setAllotLoading(true);
+      try {
+        const res = await fetch(
+          `${API_BASE}/ipo/ipo-allotment-read/${encodeURIComponent(ipoId)}`,
+          {
+            headers: { Accept: 'application/json' },
+            cache: 'no-store',
+          }
+        );
+        if (!cancelled && res.ok) {
+          const allotJson = await res.json();
+          setAllotmentInfo(allotJson?.allotmentStatusDetails?.[0] || null);
+        }
+      } catch {
+        // Keep registrarInfo fallback
+      } finally {
+        if (!cancelled) {
+          setAllotFetched(true);
+          setAllotLoading(false);
+        }
+      }
+    }
+
+    loadAllotmentTab();
+    return () => {
+      cancelled = true;
+    };
+  }, [ipoId, activeTab, allotFetched]);
 
   const ipo = detailResp?.ipoData?.[0] || null;
   const latestSub = subRows.length > 0 ? subRows[subRows.length - 1] : null;
@@ -216,10 +272,15 @@ export default function IpoDetailsPage({ ipoId, onNavigateHome, onOpenGmpTrend }
           <button
             type="button"
             className="secondary-btn sm"
-            onClick={() => setRefreshTick((t) => t + 1)}
-            disabled={loading}
+            onClick={() => {
+              setSubFetched(false);
+              setAllotFetched(false);
+              setRefreshTick((t) => t + 1);
+            }}
+            disabled={loading || subLoading || allotLoading}
           >
-            <span className={loading ? 'spin-icon' : ''}>↻</span> Refresh
+            <span className={loading || subLoading || allotLoading ? 'spin-icon' : ''}>↻</span>{' '}
+            Refresh
           </button>
           <button
             type="button"
