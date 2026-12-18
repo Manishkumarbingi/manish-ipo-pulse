@@ -178,7 +178,10 @@ export default function IpoDetailsPage({ ipoId, onNavigateHome, onOpenGmpTrend }
 
   const statusUpper = String(ipo?.ipo_status || '').toUpperCase();
   const openVerb = statusUpper === 'U' ? 'OPENS' : 'OPENED';
-  const closeVerb = statusUpper === 'C' || statusUpper === 'L' ? 'CLOSED' : 'CLOSES';
+  const closeVerb =
+    statusUpper === 'C' || statusUpper === 'L' || statusUpper === 'LP' || statusUpper === 'LN'
+      ? 'CLOSED'
+      : 'CLOSES';
 
   const openDateBadge = formatShortDateWithOrdinal(ipo?.issue_open_date || ipo?.issue_open_dt);
   const closeDateBadge = formatShortDateWithOrdinal(ipo?.issue_close_date || ipo?.issue_end_dt);

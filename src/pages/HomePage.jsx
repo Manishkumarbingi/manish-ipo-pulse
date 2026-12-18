@@ -3,6 +3,7 @@ import {
   API_BASE,
   getIndianFinancialYear,
   isMainboardCategory,
+  normalizeStatusGroup,
   statusMeta,
   formatNumberINR,
   stripHtmlAndDecode,
@@ -89,6 +90,8 @@ export default function HomePage({
           const rawCategory = r['~IPO_Category'] || r['~ipo_category1'] || 'IPO';
           const mainboard = isMainboardCategory(rawCategory);
           const status = String(r['~ipo_status1'] || '').toUpperCase();
+          const listedNoteMatch = String(r.Name || '').match(/L@[0-9.,]+\s*\([^)]+\)/i);
+          const listedNote = listedNoteMatch ? listedNoteMatch[0].trim() : '';
           const rating = countFireRating(r['&#128293;Rating']);
           const sub = stripHtmlAndDecode(r.Sub) || '-';
           const ipoSize = stripHtmlAndDecode(r['IPO Size']) || '-';
@@ -108,6 +111,7 @@ export default function HomePage({
             isMainboard: mainboard,
             categoryBadge: mainboard ? 'IPO' : 'SME',
             status,
+            listedNote,
             rating,
             sub,
             ipoSize,
@@ -289,8 +293,9 @@ export default function HomePage({
       if (catFilters.mainboard && !catFilters.sme && !row.isMainboard) return false;
       if (catFilters.sme && !catFilters.mainboard && row.isMainboard) return false;
 
-      // Status filter: if any status pills are checked, match at least one
-      if (selectedStatuses.length > 0 && !selectedStatuses.includes(row.status)) {
+      // Status filter: normalize LP/LN -> L so the Listed filter matches all listed IPOs
+      const statusGroup = normalizeStatusGroup(row.status);
+      if (selectedStatuses.length > 0 && !selectedStatuses.includes(statusGroup)) {
         return false;
       }
 
@@ -521,6 +526,14 @@ export default function HomePage({
                               title={st.label}
                             >
                               {st.code}
+                            </span>
+                          )}
+                          {row.listedNote && (
+                            <span
+                              className={row.status === 'LN' ? 'val-neg' : 'val-pos'}
+                              style={{ fontSize: '0.73rem' }}
+                            >
+                              {row.listedNote}
                             </span>
                           )}
                         </td>

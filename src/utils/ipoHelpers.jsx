@@ -71,6 +71,12 @@ export function formatCategoryLabel(cat = '') {
   return cat || 'IPO';
 }
 
+export function normalizeStatusGroup(code = '') {
+  const upper = String(code).toUpperCase();
+  if (upper === 'LP' || upper === 'LN' || upper === 'L') return 'L';
+  return upper;
+}
+
 export function statusMeta(code) {
   switch ((code || '').toUpperCase()) {
     case 'O':
@@ -82,6 +88,8 @@ export function statusMeta(code) {
     case 'U':
       return { code: 'U', label: 'Upcoming', badgeClass: 'badge-upcoming-amber', pillBg: '#eab308' };
     case 'L':
+    case 'LP':
+    case 'LN':
       return { code: 'L', label: 'Listed', badgeClass: 'badge-listed-cyan', pillBg: '#06b6d4' };
     default:
       return code
