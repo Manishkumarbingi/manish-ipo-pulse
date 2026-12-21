@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   API_BASE,
   getIndianFinancialYear,
@@ -43,12 +43,9 @@ export default function HomePage({
   onToggleScroll,
 }) {
   const [rows, setRows] = useState([]);
-  const [gmpMap, setGmpMap] = useState({});
   const [loading, setLoading] = useState(false);
-  const [gmpLoading, setGmpLoading] = useState(false);
   const [error, setError] = useState('');
   const [refreshTick, setRefreshTick] = useState(0);
-  const fetchedIdsRef = useRef(new Set());
 
   // Filters matching Screenshot 2 (Mainboard checked by default)
   const [catFilters, setCatFilters] = useState({ mainboard: true, sme: false });
@@ -98,11 +95,16 @@ export default function HomePage({
           const ipoSize = stripHtmlAndDecode(r['IPO Size']) || '-';
           const priceNum = parseFloat(r['Price (₹)']) || 0;
           const pctCalc = parseFloat(r['~gmp_percent_calc']) || 0;
+          const maxGmpRaw = r['~max_gmp1'];
+          const maxGmpNum =
+            maxGmpRaw !== undefined && maxGmpRaw !== '' ? parseFloat(maxGmpRaw) : null;
 
-          // Cached GMP from `all` report (used immediately & permanently for Listed IPOs)
-          const estGmpFromPct =
+          // Compute rupee GMP directly from the single `all` response
+          const gmpVal =
             priceNum > 0
               ? Math.round(((priceNum * pctCalc) / 100) * 2) / 2
+              : maxGmpNum !== null && !Number.isNaN(maxGmpNum)
+              ? maxGmpNum
               : null;
 
           return {
@@ -127,15 +129,12 @@ export default function HomePage({
             srtAllotment: r['~Srt_BoA_Dt'] || '',
             srtUpdated: parseUpdatedTimestamp(r['Updated-On']),
             highlightRaw: r['~Highlight_Row'] || '',
-            fallbackPct: pctCalc,
-            fallbackGmp: estGmpFromPct,
+            gmp: gmpVal,
+            gmpPct: pctCalc,
           };
         });
 
         setRows(normalized);
-        if (refreshTick > 0) {
-          setGmpMap({});
-        }
       } catch (err) {
         if (!cancelled) {
           setError(err.message || 'Failed to load Live IPO report.');
@@ -174,88 +173,6 @@ export default function HomePage({
     });
   }, [rows, catFilters, selectedStatuses, nameQuery]);
 
-  // Fetch `/false` ONLY for visible non-listed IPOs that haven't been fetched yet (never call Listed IPOs)
-  useEffect(() => {
-    if (!filteredRows.length) return;
-    let cancelled = false;
-
-    const missingIds = filteredRows
-      .filter(
-        (r) =>
-          r.id &&
-          !fetchedIdsRef.current.has(r.id) &&
-          normalizeStatusGroup(r.status) !== 'L'
-      )
-      .map((r) => r.id);
-
-    if (!missingIds.length) return;
-
-    // Prioritize Open & Closing Today first within visible non-listed rows
-    const activeSet = new Set(
-      filteredRows
-        .filter((r) => r.status === 'O' || r.status === 'CT')
-        .map((r) => r.id)
-    );
-    const orderedIds = [
-      ...missingIds.filter((id) => activeSet.has(id)),
-      ...missingIds.filter((id) => !activeSet.has(id)),
-    ];
-
-    orderedIds.forEach((id) => fetchedIdsRef.current.add(id));
-
-    async function fetchBatchGmp() {
-      setGmpLoading(true);
-      const BATCH_SIZE = 8;
-
-      for (let i = 0; i < orderedIds.length; i += BATCH_SIZE) {
-        if (cancelled) break;
-        const batch = orderedIds.slice(i, i + BATCH_SIZE);
-        const results = await Promise.allSettled(
-          batch.map(async (id) => {
-            const res = await fetch(`${API_BASE}/ipo/ipo-gmp-read/${id}/false`, {
-              headers: { Accept: 'application/json' },
-              cache: 'no-store',
-            });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const data = await res.json();
-            const top = data?.ipoGmpData?.[0];
-            if (!top) return { id, entry: { gmp: null, pct: null, dir: 'N' } };
-            return {
-              id,
-              entry: {
-                gmp: top.gmp ?? '0',
-                pct: top.gmp_percent_raw ?? '0.00',
-                dir: (top.up_down_status || 'N').toUpperCase(),
-              },
-            };
-          })
-        );
-
-        const patch = {};
-        results.forEach((r, idx) => {
-          if (r.status === 'fulfilled' && r.value?.id) {
-            patch[r.value.id] = r.value.entry || { gmp: null, pct: null, dir: 'N' };
-          } else {
-            fetchedIdsRef.current.delete(batch[idx]);
-          }
-        });
-
-        if (Object.keys(patch).length > 0) {
-          setGmpMap((prev) => ({ ...prev, ...patch }));
-        }
-      }
-
-      if (!cancelled) {
-        setGmpLoading(false);
-      }
-    }
-
-    fetchBatchGmp();
-    return () => {
-      cancelled = true;
-    };
-  }, [filteredRows]);
-
   const toggleStatus = useCallback((code) => {
     setSelectedStatuses((prev) =>
       prev.includes(code) ? prev.filter((x) => x !== code) : [...prev, code]
@@ -269,8 +186,6 @@ export default function HomePage({
   }, []);
 
   const handleRefresh = useCallback(() => {
-    fetchedIdsRef.current.clear();
-    setGmpMap({});
     setRefreshTick((t) => t + 1);
   }, []);
 
@@ -284,53 +199,6 @@ export default function HomePage({
     });
   }, []);
 
-  const getEffectiveGmp = useCallback(
-    (row) => {
-      const isListed = normalizeStatusGroup(row.status) === 'L';
-      const live = gmpMap[row.id];
-      if (live && live.gmp !== null && live.gmp !== undefined) {
-        return {
-          gmp: parseFloat(live.gmp) || 0,
-          gmpRaw: live.gmp,
-          pct: parseFloat(live.pct) || 0,
-          pctRaw: live.pct || '0.00',
-          dir: live.dir || 'N',
-          loaded: true,
-        };
-      }
-      if (isListed) {
-        const gmpVal = row.fallbackGmp ?? 0;
-        return {
-          gmp: gmpVal,
-          gmpRaw: String(gmpVal),
-          pct: row.fallbackPct || 0,
-          pctRaw: (row.fallbackPct || 0).toFixed(2),
-          dir: 'N',
-          loaded: true,
-        };
-      }
-      if (row.fallbackGmp !== null) {
-        return {
-          gmp: row.fallbackGmp,
-          gmpRaw: String(row.fallbackGmp),
-          pct: row.fallbackPct,
-          pctRaw: row.fallbackPct.toFixed(2),
-          dir: 'N',
-          loaded: false,
-        };
-      }
-      return {
-        gmp: null,
-        gmpRaw: null,
-        pct: row.fallbackPct || 0,
-        pctRaw: (row.fallbackPct || 0).toFixed(2),
-        dir: 'N',
-        loaded: Boolean(live),
-      };
-    },
-    [gmpMap]
-  );
-
   const filteredAndSortedRows = useMemo(() => {
     if (sortConfig.key === 'default') {
       return filteredRows;
@@ -342,8 +210,8 @@ export default function HomePage({
         case 'name':
           return a.name.localeCompare(b.name) * mult;
         case 'gmp': {
-          const ga = getEffectiveGmp(a).gmp ?? -999999;
-          const gb = getEffectiveGmp(b).gmp ?? -999999;
+          const ga = a.gmp ?? -999999;
+          const gb = b.gmp ?? -999999;
           return (ga - gb) * mult;
         }
         case 'rating':
@@ -358,7 +226,7 @@ export default function HomePage({
           return 0;
       }
     });
-  }, [filteredRows, sortConfig, getEffectiveGmp]);
+  }, [filteredRows, sortConfig]);
 
   function renderSortIcon(colKey) {
     if (sortConfig.key !== colKey) {
@@ -447,7 +315,7 @@ export default function HomePage({
               onClick={handleRefresh}
               disabled={loading}
             >
-              <span className={loading || gmpLoading ? 'spin-icon' : ''}>↻</span> Refresh
+              <span className={loading ? 'spin-icon' : ''}>↻</span> Refresh
             </button>
 
             <label className="ig-scroll-toggle">
@@ -523,11 +391,9 @@ export default function HomePage({
                 ) : (
                   filteredAndSortedRows.map((row) => {
                     const st = statusMeta(row.status);
-                    const gmpInfo = getEffectiveGmp(row);
                     const rowCls = getRowHighlightClass(row.highlightRaw, row.status);
-
                     const gmpColorCls =
-                      gmpInfo.gmp > 0 ? 'val-pos' : gmpInfo.gmp < 0 ? 'val-neg' : 'val-flat';
+                      row.gmp > 0 ? 'val-pos' : row.gmp < 0 ? 'val-neg' : 'val-flat';
 
                     return (
                       <tr key={row.id} className={rowCls}>
@@ -565,26 +431,14 @@ export default function HomePage({
                           )}
                         </td>
 
-                        {/* 2. GMP (Current Price + Percentage) */}
+                        {/* 2. GMP (Current Price + Percentage from single `all` call) */}
                         <td className="right nowrap">
-                          {gmpInfo.gmp === null && !gmpInfo.loaded ? (
-                            <span className="gmp-loading-dots">…</span>
-                          ) : gmpInfo.gmp === null ? (
+                          {row.gmp === null ? (
                             <span style={{ color: 'var(--text-muted)' }}>--</span>
                           ) : (
                             <span className={gmpColorCls}>
-                              ₹{formatNumberINR(gmpInfo.gmpRaw)}{' '}
-                              <span className="gmp-pct-sub">({gmpInfo.pctRaw}%)</span>
-                              {gmpInfo.dir === 'U' && (
-                                <span className="dir-pill dir-up" title="Up">
-                                  ▲
-                                </span>
-                              )}
-                              {gmpInfo.dir === 'D' && (
-                                <span className="dir-pill dir-down" title="Down">
-                                  ▼
-                                </span>
-                              )}
+                              ₹{formatNumberINR(row.gmp)}{' '}
+                              <span className="gmp-pct-sub">({row.gmpPct.toFixed(2)}%)</span>
                             </span>
                           )}
                         </td>
