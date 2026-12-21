@@ -149,6 +149,7 @@ body {
   border-radius: 8px;
   font-weight: 600;
   font-size: 0.88rem;
+  text-decoration: none;
   cursor: pointer;
   transition: all 0.15s;
   display: inline-flex;
@@ -264,6 +265,7 @@ body {
   border-radius: 8px;
   font-weight: 600;
   font-size: 0.92rem;
+  text-decoration: none;
   cursor: pointer;
   transition: background 0.15s, transform 0.05s;
   display: inline-flex;
@@ -927,6 +929,9 @@ body {
   border-radius: 8px;
   font-size: 0.84rem;
   font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
   cursor: pointer;
   transition: all 0.15s;
 }

@@ -61,6 +61,19 @@ export function getIndianFinancialYear(date = new Date()) {
   return { month, year, fy: `${fyStart}-${fyEndShort}` };
 }
 
+export function toIpoSlug(name = '') {
+  const s = String(name)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  if (!s) return 'ipo';
+  return s.endsWith('-ipo') ? s : `${s}-ipo`;
+}
+
+export function isPlainLeftClick(e) {
+  return e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+}
+
 export function isMainboardCategory(cat = '') {
   const normalized = String(cat).trim().toLowerCase();
   return normalized === 'mainline' || normalized === 'ipo' || normalized === 'mainboard';

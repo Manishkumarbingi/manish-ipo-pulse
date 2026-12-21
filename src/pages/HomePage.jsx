@@ -9,6 +9,8 @@ import {
   stripHtmlAndDecode,
   countFireRating,
   parseNumericSize,
+  toIpoSlug,
+  isPlainLeftClick,
   FireRating,
 } from '../utils/ipoHelpers.jsx';
 
@@ -400,11 +402,13 @@ export default function HomePage({
                         {/* 1. NAME (Clicks through to IPO Details page) */}
                         <td className="sticky-col name-td">
                           <a
-                            href={`#/ipo/${row.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-ipo/${row.id}/`}
+                            href={`#/ipo/${toIpoSlug(row.name)}/${row.id}/`}
                             className="ipo-name-link"
                             onClick={(e) => {
-                              e.preventDefault();
-                              onOpenIpoDetails(row.id, row.name);
+                              if (isPlainLeftClick(e)) {
+                                e.preventDefault();
+                                onOpenIpoDetails(row.id, row.name);
+                              }
                             }}
                           >
                             {row.name}
@@ -475,8 +479,10 @@ export default function HomePage({
                             href={`#/gmp-trend/${row.id}`}
                             className="trend-nav-btn"
                             onClick={(e) => {
-                              e.preventDefault();
-                              onOpenGmpTrend(row.id);
+                              if (isPlainLeftClick(e)) {
+                                e.preventDefault();
+                                onOpenGmpTrend(row.id);
+                              }
                             }}
                           >
                             📈 GMP Trend →

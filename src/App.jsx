@@ -135,8 +135,10 @@ export default function App() {
             href="#/"
             className={`nav-tab-link ${route.page === 'home' ? 'active' : ''}`}
             onClick={(e) => {
-              e.preventDefault();
-              navigateHome();
+              if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                e.preventDefault();
+                navigateHome();
+              }
             }}
           >
             🏠 Live IPOs (Home)
@@ -145,8 +147,10 @@ export default function App() {
             href="#/gmp-trend"
             className={`nav-tab-link ${route.page === 'gmp-trend' ? 'active' : ''}`}
             onClick={(e) => {
-              e.preventDefault();
-              navigateToGmpTrend('');
+              if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                e.preventDefault();
+                navigateToGmpTrend('');
+              }
             }}
           >
             📈 GMP Trend Tracker

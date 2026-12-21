@@ -6,6 +6,7 @@ import {
   stripHtmlAndDecode,
   sanitizeRichHtml,
   formatShortDateWithOrdinal,
+  isPlainLeftClick,
 } from '../utils/ipoHelpers.jsx';
 
 const TABS = [
@@ -264,9 +265,18 @@ export default function IpoDetailsPage({ ipoId, onNavigateHome, onOpenGmpTrend }
     <div>
       {/* Back + Top Actions */}
       <div className="subpage-bar">
-        <button type="button" className="back-link-btn" onClick={onNavigateHome}>
+        <a
+          href="#/"
+          className="back-link-btn"
+          onClick={(e) => {
+            if (isPlainLeftClick(e)) {
+              e.preventDefault();
+              onNavigateHome();
+            }
+          }}
+        >
           ← Back to Live IPO Dashboard
-        </button>
+        </a>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
           <button
@@ -282,13 +292,18 @@ export default function IpoDetailsPage({ ipoId, onNavigateHome, onOpenGmpTrend }
             <span className={loading || subLoading || allotLoading ? 'spin-icon' : ''}>↻</span>{' '}
             Refresh
           </button>
-          <button
-            type="button"
+          <a
+            href={`#/gmp-trend/${ipoId}`}
             className="primary-btn sm-btn"
-            onClick={() => onOpenGmpTrend(ipoId)}
+            onClick={(e) => {
+              if (isPlainLeftClick(e)) {
+                e.preventDefault();
+                onOpenGmpTrend(ipoId);
+              }
+            }}
           >
             📈 View GMP Trend →
-          </button>
+          </a>
         </div>
       </div>
 
@@ -397,14 +412,19 @@ export default function IpoDetailsPage({ ipoId, onNavigateHome, onOpenGmpTrend }
                     <span className="hero-stat-label">PROSPECTUS / RHP</span>
                   </a>
                 ) : (
-                  <button
-                    type="button"
-                    className="hero-doc-link btn-reset"
-                    onClick={() => onOpenGmpTrend(ipoId)}
+                  <a
+                    href={`#/gmp-trend/${ipoId}`}
+                    className="hero-doc-link"
+                    onClick={(e) => {
+                      if (isPlainLeftClick(e)) {
+                        e.preventDefault();
+                        onOpenGmpTrend(ipoId);
+                      }
+                    }}
                   >
                     <span className="hero-doc-icon">📈</span>
                     <span className="hero-stat-label">VIEW GMP TREND</span>
-                  </button>
+                  </a>
                 )}
               </div>
 

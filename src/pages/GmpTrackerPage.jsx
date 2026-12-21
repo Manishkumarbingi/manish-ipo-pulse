@@ -6,6 +6,8 @@ import {
   formatCategoryLabel,
   statusMeta,
   formatNumberINR,
+  toIpoSlug,
+  isPlainLeftClick,
   FireRating,
 } from '../utils/ipoHelpers.jsx';
 
@@ -365,17 +367,31 @@ export default function GmpTrackerPage({
     <div>
       {/* Breadcrumb / Back bar */}
       <div className="subpage-bar">
-        <button type="button" className="back-link-btn" onClick={onNavigateHome}>
+        <a
+          href="#/"
+          className="back-link-btn"
+          onClick={(e) => {
+            if (isPlainLeftClick(e)) {
+              e.preventDefault();
+              onNavigateHome();
+            }
+          }}
+        >
           ← Back to Live IPO Dashboard
-        </button>
+        </a>
         {activeIpoId && onOpenIpoDetails && (
-          <button
-            type="button"
+          <a
+            href={`#/ipo/${toIpoSlug(companyName)}/${activeIpoId}/`}
             className="secondary-btn sm"
-            onClick={() => onOpenIpoDetails(activeIpoId, companyName)}
+            onClick={(e) => {
+              if (isPlainLeftClick(e)) {
+                e.preventDefault();
+                onOpenIpoDetails(activeIpoId, companyName);
+              }
+            }}
           >
             ⓘ View IPO Details →
-          </button>
+          </a>
         )}
       </div>
 
