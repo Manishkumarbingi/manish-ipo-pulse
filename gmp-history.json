@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28T10:47:21.382Z",
+  "updatedAt": "2026-12-28T21:56:51.178Z",
   "ipos": {
     "1614": {
       "id": "1614",
@@ -35,6 +35,20 @@
       "category": "SME",
       "records": [
         {
+          "gmp_date": "29-12-2026",
+          "max_ipo_price": "72",
+          "gmp": "0",
+          "gmp_percent_calc": "0.00",
+          "estimated_listing_price": "72",
+          "est_profit": "0",
+          "gmp_rating": 0,
+          "total": "1.12",
+          "lot_size": 1600,
+          "ipo_status": "C",
+          "last_updated": "28-Dec 23:30",
+          "last_updated_gmp": "28-Dec 23:30 (29-Dec-2026 03:26 AM IST)"
+        },
+        {
           "gmp_date": "28-12-2026",
           "max_ipo_price": "72",
           "gmp": "0",
@@ -62,6 +76,20 @@
       "name": "Ecofuel Systems India",
       "category": "SME",
       "records": [
+        {
+          "gmp_date": "29-12-2026",
+          "max_ipo_price": "108",
+          "gmp": "3",
+          "gmp_percent_calc": "2.78",
+          "estimated_listing_price": "111",
+          "est_profit": "3600",
+          "gmp_rating": 1,
+          "total": "3.89",
+          "lot_size": 1200,
+          "ipo_status": "C",
+          "last_updated": "28-Dec 23:37",
+          "last_updated_gmp": "28-Dec 23:37 (29-Dec-2026 03:26 AM IST)"
+        },
         {
           "gmp_date": "28-12-2026",
           "max_ipo_price": "108",
@@ -175,6 +203,20 @@
       "category": "Mainboard",
       "records": [
         {
+          "gmp_date": "29-12-2026",
+          "max_ipo_price": "265",
+          "gmp": "6",
+          "gmp_percent_calc": "2.26",
+          "estimated_listing_price": "271",
+          "est_profit": "336",
+          "gmp_rating": 1,
+          "total": "1.56",
+          "lot_size": 56,
+          "ipo_status": "O",
+          "last_updated": "28-Dec 23:37",
+          "last_updated_gmp": "28-Dec 23:37 (29-Dec-2026 03:26 AM IST)"
+        },
+        {
           "gmp_date": "28-12-2026",
           "max_ipo_price": "265",
           "gmp": "5",
@@ -203,6 +245,20 @@
       "category": "Mainboard",
       "records": [
         {
+          "gmp_date": "29-12-2026",
+          "max_ipo_price": "142",
+          "gmp": "8",
+          "gmp_percent_calc": "5.63",
+          "estimated_listing_price": "150",
+          "est_profit": "840",
+          "gmp_rating": 2,
+          "total": "45.24",
+          "lot_size": 105,
+          "ipo_status": "C",
+          "last_updated": "28-Dec 23:37",
+          "last_updated_gmp": "28-Dec 23:37 (29-Dec-2026 03:26 AM IST)"
+        },
+        {
           "gmp_date": "28-12-2026",
           "max_ipo_price": "142",
           "gmp": "9.5",
@@ -230,6 +286,20 @@
       "name": "Shriram Food Industry",
       "category": "Mainboard",
       "records": [
+        {
+          "gmp_date": "29-12-2026",
+          "max_ipo_price": "57",
+          "gmp": "4",
+          "gmp_percent_calc": "7.02",
+          "estimated_listing_price": "61",
+          "est_profit": "1040",
+          "gmp_rating": 2,
+          "total": "2.71",
+          "lot_size": 260,
+          "ipo_status": "O",
+          "last_updated": "28-Dec 23:37",
+          "last_updated_gmp": "28-Dec 23:37 (29-Dec-2026 03:26 AM IST)"
+        },
         {
           "gmp_date": "28-12-2026",
           "max_ipo_price": "57",
@@ -343,6 +413,20 @@
       "category": "Mainboard",
       "records": [
         {
+          "gmp_date": "29-12-2026",
+          "max_ipo_price": "106",
+          "gmp": "3",
+          "gmp_percent_calc": "2.83",
+          "estimated_listing_price": "109",
+          "est_profit": "423",
+          "gmp_rating": 1,
+          "total": "0.33",
+          "lot_size": 141,
+          "ipo_status": "O",
+          "last_updated": "28-Dec 23:37",
+          "last_updated_gmp": "28-Dec 23:37 (29-Dec-2026 03:26 AM IST)"
+        },
+        {
           "gmp_date": "28-12-2026",
           "max_ipo_price": "106",
           "gmp": "4",
@@ -370,6 +454,20 @@
       "name": "Sobo Films Holdings",
       "category": "SME",
       "records": [
+        {
+          "gmp_date": "29-12-2026",
+          "max_ipo_price": "81",
+          "gmp": "1",
+          "gmp_percent_calc": "1.23",
+          "estimated_listing_price": "82",
+          "est_profit": "1600",
+          "gmp_rating": 1,
+          "total": "1.44",
+          "lot_size": 1600,
+          "ipo_status": "C",
+          "last_updated": "28-Dec 5:55",
+          "last_updated_gmp": "28-Dec 5:55 (29-Dec-2026 03:26 AM IST)"
+        },
         {
           "gmp_date": "28-12-2026",
           "max_ipo_price": "81",
@@ -566,6 +664,20 @@
       "name": "Krishna Buildspace",
       "category": "Mainboard",
       "records": [
+        {
+          "gmp_date": "29-12-2026",
+          "max_ipo_price": "136",
+          "gmp": "2",
+          "gmp_percent_calc": "1.47",
+          "estimated_listing_price": "138",
+          "est_profit": "220",
+          "gmp_rating": 1,
+          "total": "6.52",
+          "lot_size": 110,
+          "ipo_status": "C",
+          "last_updated": "28-Dec 23:37",
+          "last_updated_gmp": "28-Dec 23:37 (29-Dec-2026 03:26 AM IST)"
+        },
         {
           "gmp_date": "28-12-2026",
           "max_ipo_price": "136",
@@ -931,6 +1043,20 @@
       "category": "Mainboard",
       "records": [
         {
+          "gmp_date": "29-12-2026",
+          "max_ipo_price": "98",
+          "gmp": "0.5",
+          "gmp_percent_calc": "0.51",
+          "estimated_listing_price": "98.5",
+          "est_profit": "77",
+          "gmp_rating": 1,
+          "total": "1.84",
+          "lot_size": 153,
+          "ipo_status": "C",
+          "last_updated": "28-Dec 23:37",
+          "last_updated_gmp": "28-Dec 23:37 (29-Dec-2026 03:26 AM IST)"
+        },
+        {
           "gmp_date": "28-12-2026",
           "max_ipo_price": "98",
           "gmp": "0.5",
@@ -958,6 +1084,20 @@
       "name": "NDR InvIT Trust InvIT",
       "category": "Mainboard",
       "records": [
+        {
+          "gmp_date": "29-12-2026",
+          "max_ipo_price": "145",
+          "gmp": "0",
+          "gmp_percent_calc": "0.00",
+          "estimated_listing_price": "145",
+          "est_profit": "0",
+          "gmp_rating": 0,
+          "total": "0.01",
+          "lot_size": 103,
+          "ipo_status": "C",
+          "last_updated": "28-Dec 23:34",
+          "last_updated_gmp": "28-Dec 23:34 (29-Dec-2026 03:26 AM IST)"
+        },
         {
           "gmp_date": "28-12-2026",
           "max_ipo_price": "145",
@@ -1043,6 +1183,20 @@
       "category": "SME",
       "records": [
         {
+          "gmp_date": "29-12-2026",
+          "max_ipo_price": "84",
+          "gmp": "0",
+          "gmp_percent_calc": "0.00",
+          "estimated_listing_price": "84",
+          "est_profit": "0",
+          "gmp_rating": 0,
+          "total": "1.32",
+          "lot_size": 1600,
+          "ipo_status": "C",
+          "last_updated": "28-Dec 23:36",
+          "last_updated_gmp": "28-Dec 23:36 (29-Dec-2026 03:26 AM IST)"
+        },
+        {
           "gmp_date": "28-12-2026",
           "max_ipo_price": "84",
           "gmp": "0",
@@ -1070,6 +1224,20 @@
       "name": "Conceptia Technologies",
       "category": "SME",
       "records": [
+        {
+          "gmp_date": "29-12-2026",
+          "max_ipo_price": "81",
+          "gmp": "45",
+          "gmp_percent_calc": "55.56",
+          "estimated_listing_price": "126",
+          "est_profit": "72000",
+          "gmp_rating": 5,
+          "total": "37.55",
+          "lot_size": 1600,
+          "ipo_status": "O",
+          "last_updated": "28-Dec 23:37",
+          "last_updated_gmp": "28-Dec 23:37 (29-Dec-2026 03:26 AM IST)"
+        },
         {
           "gmp_date": "28-12-2026",
           "max_ipo_price": "81",
