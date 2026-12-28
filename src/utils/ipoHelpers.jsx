@@ -2,6 +2,39 @@ import React from 'react';
 
 export const API_BASE = 'https://webnodejs.investorgain.com/cloud/v2';
 export const LOGO_BASE = 'https://www.chittorgarh.net/images/ipo/';
+export const GMP_HISTORY_REMOTE_URL =
+  'https://raw.githubusercontent.com/Manishkumarbingi/manish-ipo-pulse/gmp-data/gmp-history.json';
+export const GMP_HISTORY_LOCAL_URL = './gmp-history.json';
+
+export async function fetchRecordedGmpHistory() {
+  try {
+    const remoteRes = await fetch(`${GMP_HISTORY_REMOTE_URL}?t=${Date.now()}`, {
+      headers: { Accept: 'application/json' },
+      cache: 'no-store',
+    });
+    if (remoteRes.ok) {
+      const json = await remoteRes.json();
+      if (json && typeof json.ipos === 'object') return json;
+    }
+  } catch {
+    // Fall back to local bundled snapshot if gmp-data branch is not created yet
+  }
+
+  try {
+    const localRes = await fetch(GMP_HISTORY_LOCAL_URL, {
+      headers: { Accept: 'application/json' },
+      cache: 'no-store',
+    });
+    if (localRes.ok) {
+      const json = await localRes.json();
+      if (json && typeof json.ipos === 'object') return json;
+    }
+  } catch {
+    // Ignore
+  }
+
+  return { updatedAt: '', ipos: {} };
+}
 
 export function sanitizeRichHtml(rawHtml = '') {
   if (!rawHtml) return '';

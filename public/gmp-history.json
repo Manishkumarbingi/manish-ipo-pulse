@@ -1,0 +1,1125 @@
+{
+  "updatedAt": "2026-12-28T08:53:13.175Z",
+  "ipos": {
+    "1614": {
+      "id": "1614",
+      "name": "Veritas Finance",
+      "category": "Mainboard",
+      "records": [
+        {
+          "gmp_date": "16-12-2026",
+          "max_ipo_price": "351",
+          "gmp": "0",
+          "gmp_percent_calc": "0.00",
+          "estimated_listing_price": "351",
+          "est_profit": "0",
+          "gmp_rating": 0,
+          "total": "1.1",
+          "lot_size": 42,
+          "ipo_status": "LN",
+          "last_updated": "16-Dec 9:37",
+          "last_updated_gmp": "16-Dec 9:37 (28-Dec-2026 01:10 PM IST)"
+        }
+      ],
+      "status": "LN",
+      "price": 351,
+      "lot": 42,
+      "openDate": "09-12-2026",
+      "closeDate": "11-12-2026",
+      "boaDate": "14-12-2026",
+      "listingDate": "16-12-2026"
+    },
+    "1629": {
+      "id": "1629",
+      "name": "Neptune Holidays",
+      "category": "SME",
+      "records": [
+        {
+          "gmp_date": "28-12-2026",
+          "max_ipo_price": "72",
+          "gmp": "0",
+          "gmp_percent_calc": "0.00",
+          "estimated_listing_price": "72",
+          "est_profit": "0",
+          "gmp_rating": 0,
+          "total": "1.12",
+          "lot_size": 1600,
+          "ipo_status": "C",
+          "last_updated": "28-Dec 12:55",
+          "last_updated_gmp": "28-Dec 12:55 (28-Dec-2026 02:23 PM IST)"
+        }
+      ],
+      "status": "C",
+      "price": 72,
+      "lot": 1600,
+      "openDate": "21-12-2026",
+      "closeDate": "23-12-2026",
+      "boaDate": "24-12-2026",
+      "listingDate": "29-12-2026"
+    },
+    "1634": {
+      "id": "1634",
+      "name": "Ecofuel Systems India",
+      "category": "SME",
+      "records": [
+        {
+          "gmp_date": "28-12-2026",
+          "max_ipo_price": "108",
+          "gmp": "3",
+          "gmp_percent_calc": "2.78",
+          "estimated_listing_price": "111",
+          "est_profit": "3600",
+          "gmp_rating": 1,
+          "total": "3.89",
+          "lot_size": 1200,
+          "ipo_status": "C",
+          "last_updated": "28-Dec 13:02",
+          "last_updated_gmp": "28-Dec 13:02 (28-Dec-2026 02:23 PM IST)"
+        }
+      ],
+      "status": "C",
+      "price": 108,
+      "lot": 1200,
+      "openDate": "21-12-2026",
+      "closeDate": "23-12-2026",
+      "boaDate": "24-12-2026",
+      "listingDate": "29-12-2026"
+    },
+    "1680": {
+      "id": "1680",
+      "name": "Dasra Healthcare",
+      "category": "SME",
+      "records": [
+        {
+          "gmp_date": "22-12-2026",
+          "max_ipo_price": "194",
+          "gmp": "2",
+          "gmp_percent_calc": "1.03",
+          "estimated_listing_price": "196",
+          "est_profit": "1200",
+          "gmp_rating": 1,
+          "total": "2.12",
+          "lot_size": 600,
+          "ipo_status": "LN",
+          "last_updated": "22-Dec 9:37",
+          "last_updated_gmp": "22-Dec 9:37 (28-Dec-2026 01:10 PM IST)"
+        }
+      ],
+      "status": "LN",
+      "price": 194,
+      "lot": 600,
+      "openDate": "15-12-2026",
+      "closeDate": "17-12-2026",
+      "boaDate": "18-12-2026",
+      "listingDate": "22-12-2026"
+    },
+    "1797": {
+      "id": "1797",
+      "name": "Shreyas Fabtech",
+      "category": "SME",
+      "records": [
+        {
+          "gmp_date": "14-12-2026",
+          "max_ipo_price": "70",
+          "gmp": "3",
+          "gmp_percent_calc": "4.29",
+          "estimated_listing_price": "73",
+          "est_profit": "6000",
+          "gmp_rating": 1,
+          "total": "7.69",
+          "lot_size": 2000,
+          "ipo_status": "LP",
+          "last_updated": "14-Dec 9:37",
+          "last_updated_gmp": "14-Dec 9:37 (28-Dec-2026 01:10 PM IST)"
+        }
+      ],
+      "status": "LP",
+      "price": 70,
+      "lot": 2000,
+      "openDate": "07-12-2026",
+      "closeDate": "09-12-2026",
+      "boaDate": "10-12-2026",
+      "listingDate": "14-12-2026"
+    },
+    "1814": {
+      "id": "1814",
+      "name": "Sillverton Industries",
+      "category": "Mainboard",
+      "records": [
+        {
+          "gmp_date": "23-12-2026",
+          "max_ipo_price": "72",
+          "gmp": "1.5",
+          "gmp_percent_calc": "2.08",
+          "estimated_listing_price": "73.5",
+          "est_profit": "312",
+          "gmp_rating": 1,
+          "total": "7.66",
+          "lot_size": 208,
+          "ipo_status": "LN",
+          "last_updated": "23-Dec 9:37",
+          "last_updated_gmp": "23-Dec 9:37 (28-Dec-2026 01:10 PM IST)"
+        }
+      ],
+      "status": "LN",
+      "price": 72,
+      "lot": 208,
+      "openDate": "16-12-2026",
+      "closeDate": "18-12-2026",
+      "boaDate": "21-12-2026",
+      "listingDate": "23-12-2026"
+    },
+    "1863": {
+      "id": "1863",
+      "name": "Transline Technologies",
+      "category": "Mainboard",
+      "records": [
+        {
+          "gmp_date": "28-12-2026",
+          "max_ipo_price": "265",
+          "gmp": "9",
+          "gmp_percent_calc": "3.40",
+          "estimated_listing_price": "274",
+          "est_profit": "504",
+          "gmp_rating": 1,
+          "total": "0.85",
+          "lot_size": 56,
+          "ipo_status": "O",
+          "last_updated": "28-Dec 13:02",
+          "last_updated_gmp": "28-Dec 13:02 (28-Dec-2026 02:23 PM IST)"
+        }
+      ],
+      "status": "O",
+      "price": 265,
+      "lot": 56,
+      "openDate": "28-12-2026",
+      "closeDate": "30-12-2026",
+      "boaDate": "31-12-2026",
+      "listingDate": "04-01-2027"
+    },
+    "1882": {
+      "id": "1882",
+      "name": "Supreet Chemicals",
+      "category": "Mainboard",
+      "records": [
+        {
+          "gmp_date": "28-12-2026",
+          "max_ipo_price": "142",
+          "gmp": "9.5",
+          "gmp_percent_calc": "6.69",
+          "estimated_listing_price": "151.5",
+          "est_profit": "998",
+          "gmp_rating": 2,
+          "total": "45.24",
+          "lot_size": 105,
+          "ipo_status": "C",
+          "last_updated": "28-Dec 13:02",
+          "last_updated_gmp": "28-Dec 13:02 (28-Dec-2026 02:23 PM IST)"
+        }
+      ],
+      "status": "C",
+      "price": 142,
+      "lot": 105,
+      "openDate": "22-12-2026",
+      "closeDate": "24-12-2026",
+      "boaDate": "28-12-2026",
+      "listingDate": "30-12-2026"
+    },
+    "1893": {
+      "id": "1893",
+      "name": "Shriram Food Industry",
+      "category": "Mainboard",
+      "records": [
+        {
+          "gmp_date": "28-12-2026",
+          "max_ipo_price": "57",
+          "gmp": "5",
+          "gmp_percent_calc": "8.77",
+          "estimated_listing_price": "62",
+          "est_profit": "1300",
+          "gmp_rating": 2,
+          "total": "1.23",
+          "lot_size": 260,
+          "ipo_status": "O",
+          "last_updated": "28-Dec 13:02",
+          "last_updated_gmp": "28-Dec 13:02 (28-Dec-2026 02:23 PM IST)"
+        }
+      ],
+      "status": "O",
+      "price": 57,
+      "lot": 260,
+      "openDate": "28-12-2026",
+      "closeDate": "30-12-2026",
+      "boaDate": "31-12-2026",
+      "listingDate": "04-01-2027"
+    },
+    "1913": {
+      "id": "1913",
+      "name": "Appl Containers",
+      "category": "Mainboard",
+      "records": [
+        {
+          "gmp_date": "24-12-2026",
+          "max_ipo_price": "819",
+          "gmp": "28",
+          "gmp_percent_calc": "3.42",
+          "estimated_listing_price": "847",
+          "est_profit": "504",
+          "gmp_rating": 1,
+          "total": "8.55",
+          "lot_size": 18,
+          "ipo_status": "LP",
+          "last_updated": "24-Dec 9:37",
+          "last_updated_gmp": "24-Dec 9:37 (28-Dec-2026 01:10 PM IST)"
+        }
+      ],
+      "status": "LP",
+      "price": 819,
+      "lot": 18,
+      "openDate": "17-12-2026",
+      "closeDate": "21-12-2026",
+      "boaDate": "22-12-2026",
+      "listingDate": "24-12-2026"
+    },
+    "1918": {
+      "id": "1918",
+      "name": "Hotel Polo Towers",
+      "category": "Mainboard",
+      "records": [
+        {
+          "gmp_date": "24-12-2026",
+          "max_ipo_price": "268",
+          "gmp": "0",
+          "gmp_percent_calc": "0.00",
+          "estimated_listing_price": "268",
+          "est_profit": "0",
+          "gmp_rating": 0,
+          "total": "1.12",
+          "lot_size": 55,
+          "ipo_status": "LN",
+          "last_updated": "24-Dec 9:29",
+          "last_updated_gmp": "24-Dec 9:29 (28-Dec-2026 01:10 PM IST)"
+        }
+      ],
+      "status": "LN",
+      "price": 268,
+      "lot": 55,
+      "openDate": "17-12-2026",
+      "closeDate": "21-12-2026",
+      "boaDate": "22-12-2026",
+      "listingDate": "24-12-2026"
+    },
+    "1929": {
+      "id": "1929",
+      "name": "Lalbaba Engineering",
+      "category": "Mainboard",
+      "records": [
+        {
+          "gmp_date": "17-12-2026",
+          "max_ipo_price": "422",
+          "gmp": "114",
+          "gmp_percent_calc": "27.01",
+          "estimated_listing_price": "536",
+          "est_profit": "3990",
+          "gmp_rating": 4,
+          "total": "66.16",
+          "lot_size": 35,
+          "ipo_status": "LP",
+          "last_updated": "17-Dec 9:37",
+          "last_updated_gmp": "17-Dec 9:37 (28-Dec-2026 01:10 PM IST)"
+        }
+      ],
+      "status": "LP",
+      "price": 422,
+      "lot": 35,
+      "openDate": "10-12-2026",
+      "closeDate": "14-12-2026",
+      "boaDate": "15-12-2026",
+      "listingDate": "17-12-2026"
+    },
+    "1942": {
+      "id": "1942",
+      "name": "Oswal Cables",
+      "category": "Mainboard",
+      "records": [
+        {
+          "gmp_date": "28-12-2026",
+          "max_ipo_price": "106",
+          "gmp": "7",
+          "gmp_percent_calc": "6.60",
+          "estimated_listing_price": "113",
+          "est_profit": "987",
+          "gmp_rating": 2,
+          "total": "0.21",
+          "lot_size": 141,
+          "ipo_status": "O",
+          "last_updated": "28-Dec 13:02",
+          "last_updated_gmp": "28-Dec 13:02 (28-Dec-2026 02:23 PM IST)"
+        }
+      ],
+      "status": "O",
+      "price": 106,
+      "lot": 141,
+      "openDate": "28-12-2026",
+      "closeDate": "30-12-2026",
+      "boaDate": "31-12-2026",
+      "listingDate": "04-01-2027"
+    },
+    "1976": {
+      "id": "1976",
+      "name": "Sobo Films Holdings",
+      "category": "SME",
+      "records": [
+        {
+          "gmp_date": "28-12-2026",
+          "max_ipo_price": "81",
+          "gmp": "1",
+          "gmp_percent_calc": "1.23",
+          "estimated_listing_price": "82",
+          "est_profit": "1600",
+          "gmp_rating": 1,
+          "total": "1.44",
+          "lot_size": 1600,
+          "ipo_status": "C",
+          "last_updated": "28-Dec 5:55",
+          "last_updated_gmp": "28-Dec 5:55 (28-Dec-2026 01:10 PM IST)"
+        }
+      ],
+      "status": "C",
+      "price": 81,
+      "lot": 1600,
+      "openDate": "09-12-2026",
+      "closeDate": "11-12-2026",
+      "boaDate": "14-12-2026",
+      "listingDate": "16-12-2026"
+    },
+    "2002": {
+      "id": "2002",
+      "name": "Govindah Nutrition",
+      "category": "SME",
+      "records": [
+        {
+          "gmp_date": "18-12-2026",
+          "max_ipo_price": "178",
+          "gmp": "1",
+          "gmp_percent_calc": "0.56",
+          "estimated_listing_price": "179",
+          "est_profit": "800",
+          "gmp_rating": 1,
+          "total": "2.18",
+          "lot_size": 800,
+          "ipo_status": "LN",
+          "last_updated": "18-Dec 9:37",
+          "last_updated_gmp": "18-Dec 9:37 (28-Dec-2026 01:10 PM IST)"
+        }
+      ],
+      "status": "LN",
+      "price": 178,
+      "lot": 800,
+      "openDate": "11-12-2026",
+      "closeDate": "15-12-2026",
+      "boaDate": "16-12-2026",
+      "listingDate": "18-12-2026"
+    },
+    "2040": {
+      "id": "2040",
+      "name": "Anjali Labtech",
+      "category": "Mainboard",
+      "records": [
+        {
+          "gmp_date": "28-12-2026",
+          "max_ipo_price": "539",
+          "gmp": "250",
+          "gmp_percent_calc": "46.38",
+          "estimated_listing_price": "789",
+          "est_profit": "6750",
+          "gmp_rating": 5,
+          "total": "108.72",
+          "lot_size": 27,
+          "ipo_status": "LP",
+          "last_updated": "28-Dec 9:37",
+          "last_updated_gmp": "28-Dec 9:37 (28-Dec-2026 01:10 PM IST)"
+        }
+      ],
+      "status": "LP",
+      "price": 539,
+      "lot": 27,
+      "openDate": "18-12-2026",
+      "closeDate": "22-12-2026",
+      "boaDate": "23-12-2026",
+      "listingDate": "28-12-2026"
+    },
+    "2051": {
+      "id": "2051",
+      "name": "InCred Holdings",
+      "category": "Mainboard",
+      "records": [
+        {
+          "gmp_date": "16-12-2026",
+          "max_ipo_price": "130",
+          "gmp": "0",
+          "gmp_percent_calc": "0.00",
+          "estimated_listing_price": "130",
+          "est_profit": "0",
+          "gmp_rating": 0,
+          "total": "4.5",
+          "lot_size": 115,
+          "ipo_status": "LN",
+          "last_updated": "16-Dec 9:37",
+          "last_updated_gmp": "16-Dec 9:37 (28-Dec-2026 01:10 PM IST)"
+        }
+      ],
+      "status": "LN",
+      "price": 130,
+      "lot": 115,
+      "openDate": "09-12-2026",
+      "closeDate": "11-12-2026",
+      "boaDate": "14-12-2026",
+      "listingDate": "16-12-2026"
+    },
+    "2053": {
+      "id": "2053",
+      "name": "Milestone Gears",
+      "category": "Mainboard",
+      "records": [
+        {
+          "gmp_date": "15-12-2026",
+          "max_ipo_price": "222",
+          "gmp": "6",
+          "gmp_percent_calc": "2.70",
+          "estimated_listing_price": "228",
+          "est_profit": "402",
+          "gmp_rating": 1,
+          "total": "1.06",
+          "lot_size": 67,
+          "ipo_status": "LP",
+          "last_updated": "15-Dec 9:37",
+          "last_updated_gmp": "15-Dec 9:37 (28-Dec-2026 01:10 PM IST)"
+        }
+      ],
+      "status": "LP",
+      "price": 222,
+      "lot": 67,
+      "openDate": "08-12-2026",
+      "closeDate": "10-12-2026",
+      "boaDate": "11-12-2026",
+      "listingDate": "15-12-2026"
+    },
+    "2068": {
+      "id": "2068",
+      "name": "Mother Agri Food",
+      "category": "SME",
+      "records": [
+        {
+          "gmp_date": "15-12-2026",
+          "max_ipo_price": "42",
+          "gmp": "0",
+          "gmp_percent_calc": "0.00",
+          "estimated_listing_price": "42",
+          "est_profit": "0",
+          "gmp_rating": 0,
+          "total": "3.79",
+          "lot_size": 3000,
+          "ipo_status": "LP",
+          "last_updated": "15-Dec 9:29",
+          "last_updated_gmp": "15-Dec 9:29 (28-Dec-2026 01:10 PM IST)"
+        }
+      ],
+      "status": "LP",
+      "price": 42,
+      "lot": 3000,
+      "openDate": "08-12-2026",
+      "closeDate": "10-12-2026",
+      "boaDate": "11-12-2026",
+      "listingDate": "15-12-2026"
+    },
+    "2086": {
+      "id": "2086",
+      "name": "Mehta Hitech",
+      "category": "Mainboard",
+      "records": [
+        {
+          "gmp_date": "15-12-2026",
+          "max_ipo_price": "240",
+          "gmp": "26",
+          "gmp_percent_calc": "10.83",
+          "estimated_listing_price": "266",
+          "est_profit": "1560",
+          "gmp_rating": 3,
+          "total": "83.03",
+          "lot_size": 60,
+          "ipo_status": "LP",
+          "last_updated": "15-Dec 9:37",
+          "last_updated_gmp": "15-Dec 9:37 (28-Dec-2026 01:10 PM IST)"
+        }
+      ],
+      "status": "LP",
+      "price": 240,
+      "lot": 60,
+      "openDate": "08-12-2026",
+      "closeDate": "10-12-2026",
+      "boaDate": "11-12-2026",
+      "listingDate": "15-12-2026"
+    },
+    "2091": {
+      "id": "2091",
+      "name": "Krishna Buildspace",
+      "category": "Mainboard",
+      "records": [
+        {
+          "gmp_date": "28-12-2026",
+          "max_ipo_price": "136",
+          "gmp": "2",
+          "gmp_percent_calc": "1.47",
+          "estimated_listing_price": "138",
+          "est_profit": "220",
+          "gmp_rating": 1,
+          "total": "6.52",
+          "lot_size": 110,
+          "ipo_status": "C",
+          "last_updated": "28-Dec 13:02",
+          "last_updated_gmp": "28-Dec 13:02 (28-Dec-2026 02:23 PM IST)"
+        }
+      ],
+      "status": "C",
+      "price": 136,
+      "lot": 110,
+      "openDate": "22-12-2026",
+      "closeDate": "24-12-2026",
+      "boaDate": "28-12-2026",
+      "listingDate": "30-12-2026"
+    },
+    "2095": {
+      "id": "2095",
+      "name": "OYO",
+      "category": "Mainboard",
+      "records": [
+        {
+          "gmp_date": "18-12-2026",
+          "max_ipo_price": "13",
+          "gmp": "0",
+          "gmp_percent_calc": "0.77",
+          "estimated_listing_price": "13",
+          "est_profit": "0",
+          "gmp_rating": 1,
+          "total": "1.89",
+          "lot_size": 1153,
+          "ipo_status": "LP",
+          "last_updated": "18-Dec 9:32",
+          "last_updated_gmp": "18-Dec 9:32 (28-Dec-2026 01:10 PM IST)"
+        }
+      ],
+      "status": "LP",
+      "price": 13,
+      "lot": 1153,
+      "openDate": "11-12-2026",
+      "closeDate": "15-12-2026",
+      "boaDate": "16-12-2026",
+      "listingDate": "18-12-2026"
+    },
+    "2221": {
+      "id": "2221",
+      "name": "Harit Industries",
+      "category": "SME",
+      "records": [
+        {
+          "gmp_date": "24-12-2026",
+          "max_ipo_price": "120",
+          "gmp": "0",
+          "gmp_percent_calc": "0.00",
+          "estimated_listing_price": "120",
+          "est_profit": "0",
+          "gmp_rating": 0,
+          "total": "4.39",
+          "lot_size": 1200,
+          "ipo_status": "LN",
+          "last_updated": "24-Dec 9:37",
+          "last_updated_gmp": "24-Dec 9:37 (28-Dec-2026 01:10 PM IST)"
+        }
+      ],
+      "status": "LN",
+      "price": 120,
+      "lot": 1200,
+      "openDate": "17-12-2026",
+      "closeDate": "21-12-2026",
+      "boaDate": "22-12-2026",
+      "listingDate": "24-12-2026"
+    },
+    "2237": {
+      "id": "2237",
+      "name": "Gujarat Victory Forging",
+      "category": "Mainboard",
+      "records": [
+        {
+          "gmp_date": "14-12-2026",
+          "max_ipo_price": "152",
+          "gmp": "0.5",
+          "gmp_percent_calc": "0.33",
+          "estimated_listing_price": "152.5",
+          "est_profit": "49",
+          "gmp_rating": 1,
+          "total": "2.98",
+          "lot_size": 98,
+          "ipo_status": "LP",
+          "last_updated": "14-Dec 9:37",
+          "last_updated_gmp": "14-Dec 9:37 (28-Dec-2026 01:10 PM IST)"
+        }
+      ],
+      "status": "LP",
+      "price": 152,
+      "lot": 98,
+      "openDate": "07-12-2026",
+      "closeDate": "09-12-2026",
+      "boaDate": "10-12-2026",
+      "listingDate": "14-12-2026"
+    },
+    "2258": {
+      "id": "2258",
+      "name": "Yogiraj Powertech",
+      "category": "SME",
+      "records": [
+        {
+          "gmp_date": "14-12-2026",
+          "max_ipo_price": "81",
+          "gmp": "1",
+          "gmp_percent_calc": "1.23",
+          "estimated_listing_price": "82",
+          "est_profit": "1600",
+          "gmp_rating": 1,
+          "total": "1.75",
+          "lot_size": 1600,
+          "ipo_status": "LP",
+          "last_updated": "14-Dec 9:37",
+          "last_updated_gmp": "14-Dec 9:37 (28-Dec-2026 01:10 PM IST)"
+        }
+      ],
+      "status": "LP",
+      "price": 81,
+      "lot": 1600,
+      "openDate": "07-12-2026",
+      "closeDate": "09-12-2026",
+      "boaDate": "10-12-2026",
+      "listingDate": "14-12-2026"
+    },
+    "2300": {
+      "id": "2300",
+      "name": "Cloud Interiors",
+      "category": "SME",
+      "records": [
+        {
+          "gmp_date": "14-12-2026",
+          "max_ipo_price": "66",
+          "gmp": "0",
+          "gmp_percent_calc": "0.00",
+          "estimated_listing_price": "66",
+          "est_profit": "0",
+          "gmp_rating": 0,
+          "total": "21.14",
+          "lot_size": 2000,
+          "ipo_status": "LN",
+          "last_updated": "14-Dec 9:37",
+          "last_updated_gmp": "14-Dec 9:37 (28-Dec-2026 01:10 PM IST)"
+        }
+      ],
+      "status": "LN",
+      "price": 66,
+      "lot": 2000,
+      "openDate": "07-12-2026",
+      "closeDate": "09-12-2026",
+      "boaDate": "10-12-2026",
+      "listingDate": "14-12-2026"
+    },
+    "2308": {
+      "id": "2308",
+      "name": "Ujin Pharma",
+      "category": "Mainboard",
+      "records": [
+        {
+          "gmp_date": "24-12-2026",
+          "max_ipo_price": "153",
+          "gmp": "6.5",
+          "gmp_percent_calc": "4.25",
+          "estimated_listing_price": "159.5",
+          "est_profit": "585",
+          "gmp_rating": 1,
+          "total": "9.69",
+          "lot_size": 90,
+          "ipo_status": "LP",
+          "last_updated": "24-Dec 9:37",
+          "last_updated_gmp": "24-Dec 9:37 (28-Dec-2026 01:10 PM IST)"
+        }
+      ],
+      "status": "LP",
+      "price": 153,
+      "lot": 90,
+      "openDate": "17-12-2026",
+      "closeDate": "21-12-2026",
+      "boaDate": "22-12-2026",
+      "listingDate": "24-12-2026"
+    },
+    "2319": {
+      "id": "2319",
+      "name": "Social Worth Technologies",
+      "category": "Mainboard",
+      "records": [
+        {
+          "gmp_date": "17-12-2026",
+          "max_ipo_price": "179",
+          "gmp": "3",
+          "gmp_percent_calc": "1.68",
+          "estimated_listing_price": "182",
+          "est_profit": "249",
+          "gmp_rating": 1,
+          "total": "2.85",
+          "lot_size": 83,
+          "ipo_status": "LN",
+          "last_updated": "17-Dec 9:37",
+          "last_updated_gmp": "17-Dec 9:37 (28-Dec-2026 01:10 PM IST)"
+        }
+      ],
+      "status": "LN",
+      "price": 179,
+      "lot": 83,
+      "openDate": "10-12-2026",
+      "closeDate": "14-12-2026",
+      "boaDate": "15-12-2026",
+      "listingDate": "17-12-2026"
+    },
+    "2343": {
+      "id": "2343",
+      "name": "Carlsberg India",
+      "category": "Mainboard",
+      "records": [
+        {
+          "gmp_date": "24-12-2026",
+          "max_ipo_price": "425",
+          "gmp": "129",
+          "gmp_percent_calc": "30.35",
+          "estimated_listing_price": "554",
+          "est_profit": "4515",
+          "gmp_rating": 5,
+          "total": "64.75",
+          "lot_size": 35,
+          "ipo_status": "LP",
+          "last_updated": "24-Dec 9:37",
+          "last_updated_gmp": "24-Dec 9:37 (28-Dec-2026 01:10 PM IST)"
+        }
+      ],
+      "status": "LP",
+      "price": 425,
+      "lot": 35,
+      "openDate": "17-12-2026",
+      "closeDate": "21-12-2026",
+      "boaDate": "22-12-2026",
+      "listingDate": "24-12-2026"
+    },
+    "2350": {
+      "id": "2350",
+      "name": "Apar Advertisers",
+      "category": "SME",
+      "records": [
+        {
+          "gmp_date": "28-12-2026",
+          "max_ipo_price": "75",
+          "gmp": "0",
+          "gmp_percent_calc": "0.00",
+          "estimated_listing_price": "75",
+          "est_profit": "0",
+          "gmp_rating": 0,
+          "total": "10.08",
+          "lot_size": 1600,
+          "ipo_status": "LP",
+          "last_updated": "28-Dec 9:37",
+          "last_updated_gmp": "28-Dec 9:37 (28-Dec-2026 01:10 PM IST)"
+        }
+      ],
+      "status": "LP",
+      "price": 75,
+      "lot": 1600,
+      "openDate": "18-12-2026",
+      "closeDate": "22-12-2026",
+      "boaDate": "23-12-2026",
+      "listingDate": "28-12-2026"
+    },
+    "2363": {
+      "id": "2363",
+      "name": "Meta Tech Ventures",
+      "category": "SME",
+      "records": [
+        {
+          "gmp_date": "22-12-2026",
+          "max_ipo_price": "77",
+          "gmp": "4",
+          "gmp_percent_calc": "5.19",
+          "estimated_listing_price": "81",
+          "est_profit": "6400",
+          "gmp_rating": 2,
+          "total": "64.52",
+          "lot_size": 1600,
+          "ipo_status": "LN",
+          "last_updated": "22-Dec 9:37",
+          "last_updated_gmp": "22-Dec 9:37 (28-Dec-2026 01:10 PM IST)"
+        }
+      ],
+      "status": "LN",
+      "price": 77,
+      "lot": 1600,
+      "openDate": "15-12-2026",
+      "closeDate": "17-12-2026",
+      "boaDate": "18-12-2026",
+      "listingDate": "22-12-2026"
+    },
+    "2374": {
+      "id": "2374",
+      "name": "Svatantra Microfin",
+      "category": "Mainboard",
+      "records": [
+        {
+          "gmp_date": "23-12-2026",
+          "max_ipo_price": "110",
+          "gmp": "1.5",
+          "gmp_percent_calc": "1.36",
+          "estimated_listing_price": "111.5",
+          "est_profit": "204",
+          "gmp_rating": 1,
+          "total": "2.45",
+          "lot_size": 136,
+          "ipo_status": "LP",
+          "last_updated": "23-Dec 9:37",
+          "last_updated_gmp": "23-Dec 9:37 (28-Dec-2026 01:10 PM IST)"
+        }
+      ],
+      "status": "LP",
+      "price": 110,
+      "lot": 136,
+      "openDate": "16-12-2026",
+      "closeDate": "18-12-2026",
+      "boaDate": "21-12-2026",
+      "listingDate": "23-12-2026"
+    },
+    "2381": {
+      "id": "2381",
+      "name": "Atomberg Technologies",
+      "category": "Mainboard",
+      "records": [
+        {
+          "gmp_date": "18-12-2026",
+          "max_ipo_price": "127",
+          "gmp": "49.5",
+          "gmp_percent_calc": "38.98",
+          "estimated_listing_price": "176.5",
+          "est_profit": "5841",
+          "gmp_rating": 5,
+          "total": "132.64",
+          "lot_size": 118,
+          "ipo_status": "LP",
+          "last_updated": "18-Dec 9:37",
+          "last_updated_gmp": "18-Dec 9:37 (28-Dec-2026 01:10 PM IST)"
+        }
+      ],
+      "status": "LP",
+      "price": 127,
+      "lot": 118,
+      "openDate": "11-12-2026",
+      "closeDate": "15-12-2026",
+      "boaDate": "16-12-2026",
+      "listingDate": "18-12-2026"
+    },
+    "2387": {
+      "id": "2387",
+      "name": "Sagar Defence Engineering",
+      "category": "Mainboard",
+      "records": [
+        {
+          "gmp_date": "28-12-2026",
+          "max_ipo_price": "98",
+          "gmp": "0",
+          "gmp_percent_calc": "0.00",
+          "estimated_listing_price": "98",
+          "est_profit": "0",
+          "gmp_rating": 0,
+          "total": "1.84",
+          "lot_size": 153,
+          "ipo_status": "C",
+          "last_updated": "28-Dec 13:02",
+          "last_updated_gmp": "28-Dec 13:02 (28-Dec-2026 02:23 PM IST)"
+        }
+      ],
+      "status": "C",
+      "price": 98,
+      "lot": 153,
+      "openDate": "22-12-2026",
+      "closeDate": "24-12-2026",
+      "boaDate": "28-12-2026",
+      "listingDate": "30-12-2026"
+    },
+    "2390": {
+      "id": "2390",
+      "name": "NDR InvIT Trust InvIT",
+      "category": "Mainboard",
+      "records": [
+        {
+          "gmp_date": "28-12-2026",
+          "max_ipo_price": "145",
+          "gmp": "0",
+          "gmp_percent_calc": "0.00",
+          "estimated_listing_price": "145",
+          "est_profit": "0",
+          "gmp_rating": 0,
+          "total": "0.01",
+          "lot_size": 103,
+          "ipo_status": "C",
+          "last_updated": "28-Dec 12:59",
+          "last_updated_gmp": "28-Dec 12:59 (28-Dec-2026 02:23 PM IST)"
+        }
+      ],
+      "status": "C",
+      "price": 145,
+      "lot": 103,
+      "openDate": "18-12-2026",
+      "closeDate": "22-12-2026",
+      "boaDate": "28-12-2026",
+      "listingDate": "31-12-2026"
+    },
+    "2391": {
+      "id": "2391",
+      "name": "Aditya Creative Ornaments",
+      "category": "SME",
+      "records": [
+        {
+          "gmp_date": "16-12-2026",
+          "max_ipo_price": "106",
+          "gmp": "0.5",
+          "gmp_percent_calc": "0.47",
+          "estimated_listing_price": "106.5",
+          "est_profit": "600",
+          "gmp_rating": 1,
+          "total": "1.43",
+          "lot_size": 1200,
+          "ipo_status": "LN",
+          "last_updated": "16-Dec 9:37",
+          "last_updated_gmp": "16-Dec 9:37 (28-Dec-2026 01:10 PM IST)"
+        }
+      ],
+      "status": "LN",
+      "price": 106,
+      "lot": 1200,
+      "openDate": "09-12-2026",
+      "closeDate": "11-12-2026",
+      "boaDate": "14-12-2026",
+      "listingDate": "16-12-2026"
+    },
+    "2404": {
+      "id": "2404",
+      "name": "Paptech Corp",
+      "category": "SME",
+      "records": [
+        {
+          "gmp_date": "22-12-2026",
+          "max_ipo_price": "100",
+          "gmp": "0",
+          "gmp_percent_calc": "0.00",
+          "estimated_listing_price": "100",
+          "est_profit": "0",
+          "gmp_rating": 0,
+          "total": "1.14",
+          "lot_size": 1200,
+          "ipo_status": "LP",
+          "last_updated": "22-Dec 9:30",
+          "last_updated_gmp": "22-Dec 9:30 (28-Dec-2026 01:10 PM IST)"
+        }
+      ],
+      "status": "LP",
+      "price": 100,
+      "lot": 1200,
+      "openDate": "15-12-2026",
+      "closeDate": "17-12-2026",
+      "boaDate": "18-12-2026",
+      "listingDate": "22-12-2026"
+    },
+    "2417": {
+      "id": "2417",
+      "name": "Maharaja Polyfab",
+      "category": "SME",
+      "records": [
+        {
+          "gmp_date": "28-12-2026",
+          "max_ipo_price": "84",
+          "gmp": "0",
+          "gmp_percent_calc": "0.00",
+          "estimated_listing_price": "84",
+          "est_profit": "0",
+          "gmp_rating": 0,
+          "total": "1.32",
+          "lot_size": 1600,
+          "ipo_status": "C",
+          "last_updated": "28-Dec 12:53",
+          "last_updated_gmp": "28-Dec 12:53 (28-Dec-2026 02:23 PM IST)"
+        }
+      ],
+      "status": "C",
+      "price": 84,
+      "lot": 1600,
+      "openDate": "22-12-2026",
+      "closeDate": "24-12-2026",
+      "boaDate": "28-12-2026",
+      "listingDate": "30-12-2026"
+    },
+    "2488": {
+      "id": "2488",
+      "name": "Conceptia Technologies",
+      "category": "SME",
+      "records": [
+        {
+          "gmp_date": "28-12-2026",
+          "max_ipo_price": "81",
+          "gmp": "42",
+          "gmp_percent_calc": "51.85",
+          "estimated_listing_price": "123",
+          "est_profit": "67200",
+          "gmp_rating": 5,
+          "total": "15.68",
+          "lot_size": 1600,
+          "ipo_status": "O",
+          "last_updated": "28-Dec 13:02",
+          "last_updated_gmp": "28-Dec 13:02 (28-Dec-2026 02:23 PM IST)"
+        }
+      ],
+      "status": "O",
+      "price": 81,
+      "lot": 1600,
+      "openDate": "28-12-2026",
+      "closeDate": "30-12-2026",
+      "boaDate": "31-12-2026",
+      "listingDate": "04-01-2027"
+    },
+    "2514": {
+      "id": "2514",
+      "name": "Alps Digital Devices",
+      "category": "SME",
+      "records": [
+        {
+          "gmp_date": "22-12-2026",
+          "max_ipo_price": "118",
+          "gmp": "2",
+          "gmp_percent_calc": "1.69",
+          "estimated_listing_price": "120",
+          "est_profit": "2400",
+          "gmp_rating": 1,
+          "total": "21.92",
+          "lot_size": 1200,
+          "ipo_status": "LP",
+          "last_updated": "22-Dec 9:37",
+          "last_updated_gmp": "22-Dec 9:37 (28-Dec-2026 01:10 PM IST)"
+        }
+      ],
+      "status": "LP",
+      "price": 118,
+      "lot": 1200,
+      "openDate": "15-12-2026",
+      "closeDate": "17-12-2026",
+      "boaDate": "18-12-2026",
+      "listingDate": "22-12-2026"
+    }
+  }
+}

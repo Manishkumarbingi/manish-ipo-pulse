@@ -1,54 +1,43 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   API_BASE,
+  fetchRecordedGmpHistory,
   getIndianFinancialYear,
   isMainboardCategory,
+  normalizeStatusGroup,
   formatCategoryLabel,
   statusMeta,
   formatNumberINR,
   stripHtmlAndDecode,
+  countFireRating,
   toIpoSlug,
   isPlainLeftClick,
   FireRating,
 } from '../utils/ipoHelpers.jsx';
 
-function toDdMmYyyy(isoStr = '') {
+function getTodayIstDdMmYyyy(now = new Date()) {
+  const fmt = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  });
+  const parts = Object.fromEntries(fmt.formatToParts(now).map((p) => [p.type, p.value]));
+  return `${parts.day}-${parts.month}-${parts.year}`;
+}
+
+function isoToDdMmYyyy(isoStr = '') {
   if (!isoStr) return '';
+  if (/^\d{4}-\d{2}-\d{2}/.test(isoStr)) {
+    const [yyyy, mm, dd] = isoStr.slice(0, 10).split('-');
+    return `${dd}-${mm}-${yyyy}`;
+  }
   const d = new Date(isoStr);
   if (Number.isNaN(d.getTime())) return '';
   const dd = String(d.getUTCDate()).padStart(2, '0');
   const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
   const yyyy = d.getUTCFullYear();
   return `${dd}-${mm}-${yyyy}`;
-}
-
-function extractCompanyNameFromHtml(tableHtml) {
-  if (!tableHtml) return '';
-  const match = tableHtml.match(/<h2[^>]*>([\s\S]*?)<\/h2>/i);
-  if (!match) return '';
-  return match[1]
-    .replace(/<[^>]+>/g, '')
-    .replace(/Daily GMP Trend/i, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function extractRowBadgesFromHtml(tableHtml) {
-  if (!tableHtml || typeof DOMParser === 'undefined') return [];
-  try {
-    const doc = new DOMParser().parseFromString(tableHtml, 'text/html');
-    const trs = Array.from(doc.querySelectorAll('tbody tr'));
-    return trs.map((tr) => {
-      const firstTd = tr.querySelector('td');
-      if (!firstTd) return [];
-      return Array.from(firstTd.querySelectorAll('.gmp-badge')).map((el) => ({
-        text: el.textContent.trim(),
-        cls: el.className || '',
-      }));
-    });
-  } catch {
-    return [];
-  }
 }
 
 function getTrendBadgeClass(trendDir = '') {
@@ -113,12 +102,16 @@ export default function GmpTrackerPage({
   onOpenIpoDetails,
 }) {
   const [ipoDirectory, setIpoDirectory] = useState([]);
+  const [historyStore, setHistoryStore] = useState({});
+  const [historyUpdatedAt, setHistoryUpdatedAt] = useState('');
+  const [liveReportMap, setLiveReportMap] = useState({});
+  const [fallbackDetailMeta, setFallbackDetailMeta] = useState(null);
+
   const [searchQuery, setSearchQuery] = useState('');
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [ipoIdInput, setIpoIdInput] = useState(routeIpoId || '');
   const [activeIpoId, setActiveIpoId] = useState(routeIpoId || '');
 
-  const [gmpResponse, setGmpResponse] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [refreshTick, setRefreshTick] = useState(0);
@@ -136,9 +129,9 @@ export default function GmpTrackerPage({
     if (nextId !== String(activeIpoId)) {
       setIpoIdInput(nextId);
       setActiveIpoId(nextId);
+      setFallbackDetailMeta(null);
       if (!nextId) {
         setSearchQuery('');
-        setGmpResponse(null);
         setError('');
       }
     }
@@ -166,30 +159,43 @@ export default function GmpTrackerPage({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // Load IPO Directory for Search
+  // Load Recorded GMP History + Live Report 331 + Active IPO Directory in parallel
   useEffect(() => {
     let cancelled = false;
-    async function loadDirectory() {
+
+    async function loadDataSources() {
+      setLoading(true);
+      setError('');
       const { month, year, fy } = getIndianFinancialYear();
-      const map = new Map();
+      const todayIst = getTodayIstDdMmYyyy();
 
       try {
-        const [listRes, reportRes] = await Promise.allSettled([
+        const [histJson, listRes, reportRes] = await Promise.all([
+          fetchRecordedGmpHistory(),
           fetch(`${API_BASE}/ipo/list-read`, {
             headers: { Accept: 'application/json' },
             cache: 'no-store',
-          }),
+          }).catch(() => null),
           fetch(`${API_BASE}/report/data-read/331/1/${month}/${year}/${fy}/0/all`, {
             headers: { Accept: 'application/json' },
             cache: 'no-store',
-          }),
+          }).catch(() => null),
         ]);
 
-        if (listRes.status === 'fulfilled' && listRes.value.ok) {
-          const listJson = await listRes.value.json();
+        if (cancelled) return;
+
+        const savedIpos = histJson?.ipos || {};
+        setHistoryStore(savedIpos);
+        setHistoryUpdatedAt(histJson?.updatedAt || '');
+
+        const dirMap = new Map();
+        const liveMap = {};
+
+        if (listRes && listRes.ok) {
+          const listJson = await listRes.json();
           for (const item of listJson.ipoList || []) {
             if (item.id) {
-              map.set(String(item.id), {
+              dirMap.set(String(item.id), {
                 id: String(item.id),
                 name: item.company_short_name || `IPO #${item.id}`,
                 category: formatCategoryLabel(item.ipo_category || item.issue_category || 'IPO'),
@@ -199,86 +205,106 @@ export default function GmpTrackerPage({
           }
         }
 
-        if (reportRes.status === 'fulfilled' && reportRes.value.ok) {
-          const repJson = await reportRes.value.json();
+        if (reportRes && reportRes.ok) {
+          const repJson = await reportRes.json();
           for (const row of repJson.reportTableData || []) {
             const id = row['~id'] ? String(row['~id']) : '';
-            if (id && !map.has(id)) {
-              map.set(id, {
-                id,
-                name: row['~ipo_name'] || `IPO #${id}`,
-                category: formatCategoryLabel(row['~IPO_Category'] || row['~ipo_category1'] || 'IPO'),
-                status: row['~ipo_status1'] || '',
-              });
+            if (!id) continue;
+
+            const name = row['~ipo_name'] || stripHtmlAndDecode(row.Name) || `IPO #${id}`;
+            const category = formatCategoryLabel(
+              row['~IPO_Category'] || row['~ipo_category1'] || 'IPO'
+            );
+            const status = String(row['~ipo_status1'] || '').toUpperCase();
+            const isListed = normalizeStatusGroup(status) === 'L';
+
+            if (!dirMap.has(id)) {
+              dirMap.set(id, { id, name, category, status });
+            } else {
+              // Keep status fresher from report 331
+              const existingItem = dirMap.get(id);
+              dirMap.set(id, { ...existingItem, status: status || existingItem.status });
             }
+
+            const priceNum = parseFloat(row['Price (₹)']) || 0;
+            const lotNum = parseInt(row.Lot, 10) || 0;
+            const pctNum = parseFloat(row['~gmp_percent_calc']) || 0;
+            const maxGmpRaw = row['~max_gmp1'];
+            const maxGmpNum =
+              maxGmpRaw !== undefined && maxGmpRaw !== '' ? parseFloat(maxGmpRaw) : null;
+
+            const gmpNum =
+              priceNum > 0
+                ? Math.round(((priceNum * pctNum) / 100) * 2) / 2
+                : maxGmpNum !== null && !Number.isNaN(maxGmpNum)
+                ? maxGmpNum
+                : 0;
+
+            const estListing = priceNum > 0 ? Math.round((priceNum + gmpNum) * 100) / 100 : 0;
+            const estProfit = lotNum > 0 ? Math.round(gmpNum * lotNum) : 0;
+            const rating = countFireRating(row['&#128293;Rating']);
+            const subClean = stripHtmlAndDecode(row.Sub).replace(/x$/i, '').trim();
+            const totalSub = subClean && subClean !== '-' ? subClean : '';
+            const updatedOn = stripHtmlAndDecode(row['Updated-On']) || 'Live';
+            const listingDt = isoToDdMmYyyy(row['~Str_Listing']);
+
+            liveMap[id] = {
+              id,
+              name,
+              category,
+              status,
+              isListed,
+              openDate: isoToDdMmYyyy(row['~Srt_Open']),
+              closeDate: isoToDdMmYyyy(row['~Srt_Close']),
+              listingDate: listingDt,
+              todayRecord: {
+                gmp_date: isListed ? listingDt || todayIst : todayIst,
+                max_ipo_price: priceNum > 0 ? String(priceNum) : '0',
+                gmp: String(gmpNum),
+                gmp_percent_calc: pctNum.toFixed(2),
+                estimated_listing_price: estListing > 0 ? String(estListing) : '0',
+                est_profit: lotNum > 0 ? String(estProfit) : '0',
+                gmp_rating: rating,
+                total: totalSub,
+                lot_size: lotNum,
+                ipo_status: status,
+                last_updated: updatedOn,
+                last_updated_gmp: `${updatedOn} (Live)`,
+              },
+            };
           }
         }
 
-        if (!cancelled) {
-          const items = Array.from(map.values());
-          setIpoDirectory(items);
-
-          if (routeIpoId) {
-            const match = items.find((x) => x.id === String(routeIpoId));
-            if (match) setSearchQuery(match.name);
+        // Also include all historical IPOs persisted in gmp-history.json so old IPOs stay searchable forever!
+        for (const [savedId, savedEntry] of Object.entries(savedIpos)) {
+          if (!dirMap.has(savedId)) {
+            dirMap.set(savedId, {
+              id: savedId,
+              name: savedEntry.name || `IPO #${savedId}`,
+              category: formatCategoryLabel(savedEntry.category || 'IPO'),
+              status: savedEntry.status || 'L',
+            });
           }
         }
-      } catch {
-        // Directory is optional convenience
-      }
-    }
 
-    loadDirectory();
-    return () => {
-      cancelled = true;
-    };
-  }, [refreshTick, routeIpoId]);
-
-  // Fetch GMP Trend data from `/ipo/ipo-detail-read/{id}` (`gmpData`) whenever activeIpoId or refreshTick changes
-  useEffect(() => {
-    if (!activeIpoId) return;
-    let cancelled = false;
-
-    async function fetchGmpTrend() {
-      setLoading(true);
-      setError('');
-      try {
-        const res = await fetch(
-          `${API_BASE}/ipo/ipo-detail-read/${encodeURIComponent(activeIpoId)}`,
-          {
-            headers: { Accept: 'application/json' },
-            cache: 'no-store',
-          }
+        const items = Array.from(dirMap.values());
+        setIpoDirectory(items);
+        setLiveReportMap(liveMap);
+        setLastRefreshedAt(
+          new Date().toLocaleTimeString('en-IN', {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+          })
         );
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status} while fetching IPO ID ${activeIpoId}`);
-        }
-        const data = await res.json();
-        if (cancelled) return;
 
-        const gmpList = Array.isArray(data.gmpData)
-          ? data.gmpData
-          : Array.isArray(data.ipoGmpData)
-          ? data.ipoGmpData
-          : null;
-
-        if (data.msg !== 1 || !gmpList) {
-          setGmpResponse(null);
-          setError(data.error || `No GMP data returned for IPO ID "${activeIpoId}".`);
-        } else {
-          setGmpResponse({ ...data, resolvedGmpList: gmpList });
-          setLastRefreshedAt(
-            new Date().toLocaleTimeString('en-IN', {
-              hour: '2-digit',
-              minute: '2-digit',
-              second: '2-digit',
-            })
-          );
+        if (routeIpoId) {
+          const match = items.find((x) => x.id === String(routeIpoId));
+          if (match) setSearchQuery(match.name);
         }
       } catch (err) {
         if (!cancelled) {
-          setGmpResponse(null);
-          setError(err.message || 'Failed to fetch GMP trend data.');
+          setError(err.message || 'Failed to load GMP history data.');
         }
       } finally {
         if (!cancelled) {
@@ -287,15 +313,46 @@ export default function GmpTrackerPage({
       }
     }
 
-    fetchGmpTrend();
+    loadDataSources();
     return () => {
       cancelled = true;
     };
-  }, [activeIpoId, refreshTick]);
+  }, [refreshTick, routeIpoId]);
+
+  // If user enters an older IPO ID not present in gmp-history.json or liveReportMap, fetch its metadata
+  useEffect(() => {
+    if (!activeIpoId) return;
+    if (historyStore[activeIpoId] || liveReportMap[activeIpoId]) {
+      setFallbackDetailMeta(null);
+      return;
+    }
+
+    let cancelled = false;
+    async function fetchOldIpoMeta() {
+      try {
+        const res = await fetch(
+          `${API_BASE}/ipo/ipo-detail-read/${encodeURIComponent(activeIpoId)}`,
+          { headers: { Accept: 'application/json' }, cache: 'no-store' }
+        );
+        if (!res.ok) return;
+        const json = await res.json();
+        const meta = json?.ipoData?.[0];
+        if (!cancelled && meta) {
+          setFallbackDetailMeta(meta);
+        }
+      } catch {
+        // Ignore
+      }
+    }
+    fetchOldIpoMeta();
+    return () => {
+      cancelled = true;
+    };
+  }, [activeIpoId, historyStore, liveReportMap]);
 
   const filteredDirectory = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return ipoDirectory.slice(0, 25);
+    if (!q) return ipoDirectory.slice(0, 30);
     return ipoDirectory
       .filter(
         (item) =>
@@ -303,7 +360,7 @@ export default function GmpTrackerPage({
           item.id.includes(q) ||
           item.category.toLowerCase().includes(q)
       )
-      .slice(0, 25);
+      .slice(0, 30);
   }, [ipoDirectory, searchQuery]);
 
   const quickPickIpos = useMemo(() => {
@@ -317,25 +374,60 @@ export default function GmpTrackerPage({
     [ipoDirectory, activeIpoId]
   );
 
-  const ipoMeta = gmpResponse?.ipoData?.[0] || null;
+  // Merge recorded daily history from `gmp-history.json` with today's live intra-day update
+  const resolvedData = useMemo(() => {
+    if (!activeIpoId) return null;
+    const saved = historyStore[activeIpoId];
+    const live = liveReportMap[activeIpoId];
 
-  const companyName = useMemo(() => {
-    if (ipoMeta?.company_short_name) return ipoMeta.company_short_name;
-    const fromHtml = extractCompanyNameFromHtml(gmpResponse?.ipoGmpTable);
-    if (fromHtml) return fromHtml;
-    if (matchedDirectoryItem?.name) return matchedDirectoryItem.name;
-    return `IPO #${activeIpoId}`;
-  }, [ipoMeta, gmpResponse, matchedDirectoryItem, activeIpoId]);
+    if (!saved && !live && !fallbackDetailMeta) return null;
 
-  const gmpRows = gmpResponse?.resolvedGmpList || gmpResponse?.gmpData || gmpResponse?.ipoGmpData || [];
+    const records = [...(saved?.records || [])];
+
+    if (live?.todayRecord) {
+      if (!live.isListed) {
+        const idx = records.findIndex((r) => r.gmp_date === live.todayRecord.gmp_date);
+        if (idx >= 0) {
+          records[idx] = live.todayRecord;
+        } else {
+          records.unshift(live.todayRecord);
+        }
+      } else if (records.length === 0) {
+        records.push(live.todayRecord);
+      }
+    }
+
+    return {
+      name:
+        live?.name ||
+        saved?.name ||
+        fallbackDetailMeta?.company_short_name ||
+        matchedDirectoryItem?.name ||
+        `IPO #${activeIpoId}`,
+      category:
+        live?.category ||
+        saved?.category ||
+        formatCategoryLabel(fallbackDetailMeta?.ipo_category_desc || 'IPO'),
+      status: live?.status || saved?.status || fallbackDetailMeta?.ipo_status || '',
+      openDate:
+        live?.openDate ||
+        saved?.openDate ||
+        isoToDdMmYyyy(fallbackDetailMeta?.issue_open_date || ''),
+      closeDate:
+        live?.closeDate ||
+        saved?.closeDate ||
+        isoToDdMmYyyy(fallbackDetailMeta?.issue_close_date || ''),
+      records,
+    };
+  }, [activeIpoId, historyStore, liveReportMap, fallbackDetailMeta, matchedDirectoryItem]);
+
+  const companyName = resolvedData?.name || matchedDirectoryItem?.name || `IPO #${activeIpoId}`;
+  const gmpRows = resolvedData?.records || [];
   const latestRow = gmpRows[0] || null;
 
   const rowBadges = useMemo(() => {
-    const htmlBadges = extractRowBadgesFromHtml(gmpResponse?.ipoGmpTable);
-    if (htmlBadges.length > 0) return htmlBadges;
-
-    const openDt = toDdMmYyyy(ipoMeta?.issue_open_date || ipoMeta?.issue_open_dt);
-    const closeDt = toDdMmYyyy(ipoMeta?.issue_close_date || ipoMeta?.issue_end_dt);
+    const openDt = resolvedData?.openDate || '';
+    const closeDt = resolvedData?.closeDate || '';
 
     return gmpRows.map((r) => {
       const list = [];
@@ -350,36 +442,7 @@ export default function GmpTrackerPage({
       }
       return list;
     });
-  }, [gmpResponse, ipoMeta, gmpRows]);
-
-  const latestPctStr = useMemo(() => {
-    if (!latestRow) return '0.00';
-    return (
-      latestRow.gmp_percent_raw ??
-      (stripHtmlAndDecode(latestRow.gmp_percent_calc || '').replace(/[()%]/g, '') || '0.00')
-    );
-  }, [latestRow]);
-
-  const latestTrendLabel = useMemo(() => {
-    if (!latestRow) return 'N/A';
-    if (latestRow.trend_dir) return latestRow.trend_dir;
-    if (gmpRows.length <= 1) return 'Initial';
-    const curr = parseFloat(latestRow.gmp) || 0;
-    const prev = parseFloat(gmpRows[1]?.gmp) || 0;
-    if (curr > prev) return 'Upward';
-    if (curr < prev) return 'Downward';
-    return 'Stable';
-  }, [latestRow, gmpRows]);
-
-  const commentaryText = useMemo(() => {
-    const raw = latestRow?.trend_ai_commentary || latestRow?.gmp_compare_desc || '';
-    if (!raw) return '';
-    return stripHtmlAndDecode(raw)
-      .replace(/Bookmark this page[^.]*\./gi, '')
-      .replace(/Investor\s*Gain(?:'s|\.com)?\s*/gi, '')
-      .trim()
-      .replace(/^([a-z])/, (m) => m.toUpperCase());
-  }, [latestRow]);
+  }, [resolvedData, gmpRows]);
 
   const gmpStats = useMemo(() => {
     if (!gmpRows.length) return { min: 0, max: 0 };
@@ -390,6 +453,16 @@ export default function GmpTrackerPage({
       max: Math.max(...nums),
     };
   }, [gmpRows]);
+
+  const latestTrendLabel = useMemo(() => {
+    if (!latestRow) return 'N/A';
+    if (gmpRows.length <= 1) return 'Initial';
+    const curr = parseFloat(latestRow.gmp) || 0;
+    const prev = parseFloat(gmpRows[1]?.gmp) || 0;
+    if (curr > prev) return 'Upward';
+    if (curr < prev) return 'Downward';
+    return 'Stable';
+  }, [latestRow, gmpRows]);
 
   function selectIpoId(id, name) {
     const strId = String(id);
@@ -475,7 +548,7 @@ export default function GmpTrackerPage({
                 id="ipo-name-search"
                 type="text"
                 className="text-input"
-                placeholder="Search company name (e.g. Carlsberg, InCred, Transline)..."
+                placeholder="Search company name (active & archived IPOs)..."
                 value={searchQuery}
                 onFocus={() => setDropdownOpen(true)}
                 onChange={(e) => {
@@ -503,7 +576,7 @@ export default function GmpTrackerPage({
               <div className="search-dropdown">
                 {filteredDirectory.length === 0 ? (
                   <div className="dropdown-empty">
-                    No matching IPO in current list — enter any numeric IPO ID on the right!
+                    No matching IPO in recorded directory — enter any numeric IPO ID on the right!
                   </div>
                 ) : (
                   filteredDirectory.map((item) => {
@@ -548,7 +621,7 @@ export default function GmpTrackerPage({
                 type="text"
                 inputMode="numeric"
                 className="text-input mono"
-                placeholder="e.g. 2343"
+                placeholder="e.g. 1893"
                 value={ipoIdInput}
                 onChange={(e) => setIpoIdInput(e.target.value.replace(/[^\d]/g, ''))}
               />
@@ -568,8 +641,8 @@ export default function GmpTrackerPage({
               type="button"
               className="secondary-btn"
               onClick={handleRefresh}
-              disabled={loading || !activeIpoId}
-              title="Re-fetch latest GMP & IPO list"
+              disabled={loading}
+              title="Re-fetch latest recorded history & live GMP"
             >
               <span className={loading ? 'spin-icon' : ''}>↻</span>
               Refresh
@@ -610,12 +683,18 @@ export default function GmpTrackerPage({
 
       {error && <div className="state-box state-error">{error}</div>}
 
-      {!error && loading && !gmpResponse && (
+      {!error && activeIpoId && loading && !resolvedData && (
         <div className="state-box">Loading GMP trend history for IPO #{activeIpoId}…</div>
       )}
 
-      {/* Summary Banner + Classic Table */}
-      {!error && gmpResponse && (
+      {!error && activeIpoId && !loading && !resolvedData && (
+        <div className="state-box">
+          No recorded GMP history found yet for IPO ID <strong>#{activeIpoId}</strong>.
+        </div>
+      )}
+
+      {/* Summary Banner + Day-wise GMP Table */}
+      {!error && activeIpoId && resolvedData && (
         <>
           <section className="summary-section">
             <div className="ipo-banner">
@@ -623,21 +702,29 @@ export default function GmpTrackerPage({
                 <div className="ipo-heading">
                   <h2>{companyName} IPO GMP Trend</h2>
                   <span className="id-tag">IPO ID: {activeIpoId}</span>
-                  {matchedDirectoryItem?.category && (
-                    <span className="badge badge-neutral">{matchedDirectoryItem.category}</span>
+                  {resolvedData.category && (
+                    <span className="badge badge-neutral">{resolvedData.category}</span>
                   )}
-                  {matchedDirectoryItem?.status && statusMeta(matchedDirectoryItem.status) && (
+                  {resolvedData.status && statusMeta(resolvedData.status) && (
                     <span
                       className="status-code-pill"
-                      style={{ backgroundColor: statusMeta(matchedDirectoryItem.status).pillBg }}
+                      style={{ backgroundColor: statusMeta(resolvedData.status).pillBg }}
                     >
-                      {statusMeta(matchedDirectoryItem.status).label}
+                      {statusMeta(resolvedData.status).label}
                     </span>
                   )}
                 </div>
-                {gmpResponse.currentTime && (
+                {historyUpdatedAt && (
                   <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                    Server Time: <strong>{gmpResponse.currentTime}</strong>
+                    Archive Sync:{' '}
+                    <strong>
+                      {new Date(historyUpdatedAt).toLocaleString('en-IN', {
+                        day: '2-digit',
+                        month: 'short',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </strong>
                   </span>
                 )}
               </div>
@@ -666,9 +753,11 @@ export default function GmpTrackerPage({
                       }`}
                     >
                       ₹{formatNumberINR(latestRow.gmp)}{' '}
-                      <span style={{ fontSize: '0.86rem' }}>({latestPctStr}%)</span>
+                      <span style={{ fontSize: '0.86rem' }}>
+                        ({latestRow.gmp_percent_calc || '0.00'}%)
+                      </span>
                     </div>
-                    <div className="kpi-sub">{latestRow.last_updated_gmp || latestRow.gmp_date}</div>
+                    <div className="kpi-sub">{latestRow.last_updated || latestRow.gmp_date}</div>
                   </div>
 
                   <div className="kpi-box">
@@ -701,8 +790,6 @@ export default function GmpTrackerPage({
                   </div>
                 </div>
               )}
-
-              {commentaryText && <div className="ai-commentary">{commentaryText}</div>}
             </div>
           </section>
 
@@ -735,7 +822,8 @@ export default function GmpTrackerPage({
 
             {gmpRows.length === 0 ? (
               <div className="state-box" style={{ border: 'none' }}>
-                No day-wise GMP records available yet for this IPO.
+                No recorded daily GMP snapshots for this older IPO yet. All active and upcoming IPOs
+                are automatically archived daily.
               </div>
             ) : (
               <div className="table-scroll">
@@ -756,10 +844,7 @@ export default function GmpTrackerPage({
                   <tbody>
                     {gmpRows.map((row, idx) => {
                       const gmpNum = parseFloat(row.gmp) || 0;
-                      const pctStr =
-                        row.gmp_percent_raw ??
-                        (stripHtmlAndDecode(row.gmp_percent_calc || '').replace(/[()%]/g, '') ||
-                          '0.00');
+                      const pctStr = row.gmp_percent_calc || '0.00';
                       const pctNum = parseFloat(pctStr) || 0;
                       const profitNum = parseFloat(row.est_profit) || 0;
                       const issuePriceNum = parseFloat(row.max_ipo_price) || 0;
@@ -768,15 +853,14 @@ export default function GmpTrackerPage({
                       const prevRow = gmpRows[idx + 1];
                       const prevGmpNum = prevRow ? parseFloat(prevRow.gmp) || 0 : null;
 
-                      const upDown = row.up_down_status
-                        ? row.up_down_status.toUpperCase()
-                        : prevGmpNum === null
-                        ? 'N'
-                        : gmpNum > prevGmpNum
-                        ? 'U'
-                        : gmpNum < prevGmpNum
-                        ? 'D'
-                        : 'N';
+                      const upDown =
+                        prevGmpNum === null
+                          ? 'N'
+                          : gmpNum > prevGmpNum
+                          ? 'U'
+                          : gmpNum < prevGmpNum
+                          ? 'D'
+                          : 'N';
 
                       const dirInfo =
                         upDown === 'U'
@@ -786,23 +870,19 @@ export default function GmpTrackerPage({
                           : { symbol: '─', cls: 'dir-pill dir-flat', label: 'Flat' };
 
                       const computedTrend =
-                        row.trend_dir ||
-                        (prevGmpNum === null
+                        prevGmpNum === null
                           ? 'Initial'
                           : gmpNum > prevGmpNum
                           ? 'Upward'
                           : gmpNum < prevGmpNum
                           ? 'Downward'
-                          : 'Stable');
+                          : 'Stable';
 
                       const badgesForRow = rowBadges[idx] || [];
-                      const isLatest = row.gmp_active_record_flag === 1 || idx === 0;
+                      const isLatest = idx === 0;
 
                       return (
-                        <tr
-                          key={row.id || `${row.gmp_date}-${idx}`}
-                          className={isLatest ? 'latest-row' : ''}
-                        >
+                        <tr key={`${row.gmp_date}-${idx}`} className={isLatest ? 'latest-row' : ''}>
                           <td>
                             <div className="date-cell">
                               <span className="date-main">
@@ -866,7 +946,7 @@ export default function GmpTrackerPage({
                               profitNum > 0 ? 'val-pos' : profitNum < 0 ? 'val-neg' : 'val-flat'
                             }`}
                           >
-                            {row.est_profit !== '' && row.est_profit !== null
+                            {Number(row.lot_size) > 0
                               ? `₹${formatNumberINR(row.est_profit)}`
                               : '--'}
                           </td>
@@ -876,17 +956,13 @@ export default function GmpTrackerPage({
                           </td>
 
                           <td className="center">
-                            {computedTrend ? (
-                              <span className={getTrendBadgeClass(computedTrend)}>
-                                {computedTrend}
-                              </span>
-                            ) : (
-                              '--'
-                            )}
+                            <span className={getTrendBadgeClass(computedTrend)}>
+                              {computedTrend}
+                            </span>
                           </td>
 
                           <td style={{ color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
-                            {row.last_updated_gmp || row.last_updated || '--'}
+                            {row.last_updated || row.last_updated_gmp || '--'}
                           </td>
 
                           <td className="center">
@@ -895,7 +971,7 @@ export default function GmpTrackerPage({
                               className="details-btn"
                               onClick={() => {
                                 setCopied(false);
-                                setSelectedRowSeq(row.Seq ?? gmpRows.length - idx);
+                                setSelectedRowSeq(gmpRows.length - idx);
                                 setSelectedRowJson(row);
                               }}
                             >
@@ -912,7 +988,9 @@ export default function GmpTrackerPage({
 
             <div className="table-footer">
               <span>* Estimated Profit / Loss is calculated per lot (GMP × Market Lot).</span>
-              <span>Click &ldquo;View Details&rdquo; on any row to inspect that date&apos;s raw JSON.</span>
+              <span>
+                Daily snapshots are archived automatically 4×/day + merged with live intra-day GMP.
+              </span>
             </div>
           </section>
         </>
@@ -933,7 +1011,7 @@ export default function GmpTrackerPage({
                   {companyName} — Raw JSON ({selectedRowJson.gmp_date})
                 </div>
                 <div className="modal-subtitle">
-                  Record ID: {selectedRowJson.id} • Day #{selectedRowSeq} • Updated:{' '}
+                  Day #{selectedRowSeq} • Updated:{' '}
                   {selectedRowJson.last_updated_gmp || selectedRowJson.last_updated}
                 </div>
               </div>

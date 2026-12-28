@@ -1,0 +1,75 @@
+name: Record Daily IPO GMP History
+
+on:
+  schedule:
+    # 4 times daily in IST (UTC + 5:30): 9:30 AM, 1:30 PM, 5:30 PM, 10:30 PM IST
+    - cron: '0 4 * * *'
+    - cron: '0 8 * * *'
+    - cron: '0 12 * * *'
+    - cron: '0 17 * * *'
+  workflow_dispatch:
+  push:
+    branches: ['main']
+    paths:
+      - 'scripts/record-gmp.mjs'
+      - '.github/workflows/record-gmp.yml'
+      - 'public/gmp-history.json'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: 'gmp-history-recorder'
+  cancel-in-progress: false
+
+jobs:
+  record-gmp:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Load existing gmp-history.json from gmp-data branch
+        run: |
+          if git ls-remote --exit-code --heads origin gmp-data >/dev/null 2>&1; then
+            git fetch origin gmp-data:refs/remotes/origin/gmp-data
+            git show origin/gmp-data:gmp-history.json > /tmp/gmp-history.json
+          else
+            cp public/gmp-history.json /tmp/gmp-history.json
+          fi
+
+      - name: Fetch latest IPO GMP snapshot and merge history
+        run: node scripts/record-gmp.mjs /tmp/gmp-history.json
+
+      - name: Commit and push updated gmp-history.json to gmp-data branch
+        run: |
+          WORK_DIR=$(mktemp -d)
+          if git ls-remote --exit-code --heads origin gmp-data >/dev/null 2>&1; then
+            git worktree add -B gmp-data "$WORK_DIR" origin/gmp-data
+          else
+            git worktree add --detach "$WORK_DIR"
+            git -C "$WORK_DIR" checkout --orphan gmp-data
+            git -C "$WORK_DIR" rm -rf . >/dev/null 2>&1 || true
+          fi
+
+          cp /tmp/gmp-history.json "$WORK_DIR/gmp-history.json"
+          cd "$WORK_DIR"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add gmp-history.json
+          if git diff --cached --quiet; then
+            echo "No GMP changes to commit."
+          else
+            git commit -m "chore(gmp): update daily GMP snapshot"
+            git push origin gmp-data
+          fi
