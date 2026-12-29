@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28T21:56:51.178Z",
+  "updatedAt": "2026-12-29T00:55:48.536Z",
   "ipos": {
     "1614": {
       "id": "1614",
@@ -45,8 +45,8 @@
           "total": "1.12",
           "lot_size": 1600,
           "ipo_status": "C",
-          "last_updated": "28-Dec 23:30",
-          "last_updated_gmp": "28-Dec 23:30 (29-Dec-2026 03:26 AM IST)"
+          "last_updated": "29-Dec 5:58",
+          "last_updated_gmp": "29-Dec 5:58 (29-Dec-2026 06:25 AM IST)"
         },
         {
           "gmp_date": "28-12-2026",
@@ -87,8 +87,8 @@
           "total": "3.89",
           "lot_size": 1200,
           "ipo_status": "C",
-          "last_updated": "28-Dec 23:37",
-          "last_updated_gmp": "28-Dec 23:37 (29-Dec-2026 03:26 AM IST)"
+          "last_updated": "29-Dec 6:02",
+          "last_updated_gmp": "29-Dec 6:02 (29-Dec-2026 06:25 AM IST)"
         },
         {
           "gmp_date": "28-12-2026",
@@ -213,8 +213,8 @@
           "total": "1.56",
           "lot_size": 56,
           "ipo_status": "O",
-          "last_updated": "28-Dec 23:37",
-          "last_updated_gmp": "28-Dec 23:37 (29-Dec-2026 03:26 AM IST)"
+          "last_updated": "29-Dec 6:02",
+          "last_updated_gmp": "29-Dec 6:02 (29-Dec-2026 06:25 AM IST)"
         },
         {
           "gmp_date": "28-12-2026",
@@ -247,16 +247,16 @@
         {
           "gmp_date": "29-12-2026",
           "max_ipo_price": "142",
-          "gmp": "8",
-          "gmp_percent_calc": "5.63",
-          "estimated_listing_price": "150",
-          "est_profit": "840",
+          "gmp": "8.5",
+          "gmp_percent_calc": "5.81",
+          "estimated_listing_price": "150.5",
+          "est_profit": "893",
           "gmp_rating": 2,
           "total": "45.24",
           "lot_size": 105,
           "ipo_status": "C",
-          "last_updated": "28-Dec 23:37",
-          "last_updated_gmp": "28-Dec 23:37 (29-Dec-2026 03:26 AM IST)"
+          "last_updated": "29-Dec 6:02",
+          "last_updated_gmp": "29-Dec 6:02 (29-Dec-2026 06:25 AM IST)"
         },
         {
           "gmp_date": "28-12-2026",
@@ -297,8 +297,8 @@
           "total": "2.71",
           "lot_size": 260,
           "ipo_status": "O",
-          "last_updated": "28-Dec 23:37",
-          "last_updated_gmp": "28-Dec 23:37 (29-Dec-2026 03:26 AM IST)"
+          "last_updated": "29-Dec 6:02",
+          "last_updated_gmp": "29-Dec 6:02 (29-Dec-2026 06:25 AM IST)"
         },
         {
           "gmp_date": "28-12-2026",
@@ -423,8 +423,8 @@
           "total": "0.33",
           "lot_size": 141,
           "ipo_status": "O",
-          "last_updated": "28-Dec 23:37",
-          "last_updated_gmp": "28-Dec 23:37 (29-Dec-2026 03:26 AM IST)"
+          "last_updated": "29-Dec 6:02",
+          "last_updated_gmp": "29-Dec 6:02 (29-Dec-2026 06:25 AM IST)"
         },
         {
           "gmp_date": "28-12-2026",
@@ -465,8 +465,8 @@
           "total": "1.44",
           "lot_size": 1600,
           "ipo_status": "C",
-          "last_updated": "28-Dec 5:55",
-          "last_updated_gmp": "28-Dec 5:55 (29-Dec-2026 03:26 AM IST)"
+          "last_updated": "29-Dec 5:55",
+          "last_updated_gmp": "29-Dec 5:55 (29-Dec-2026 06:25 AM IST)"
         },
         {
           "gmp_date": "28-12-2026",
@@ -675,8 +675,8 @@
           "total": "6.52",
           "lot_size": 110,
           "ipo_status": "C",
-          "last_updated": "28-Dec 23:37",
-          "last_updated_gmp": "28-Dec 23:37 (29-Dec-2026 03:26 AM IST)"
+          "last_updated": "29-Dec 6:02",
+          "last_updated_gmp": "29-Dec 6:02 (29-Dec-2026 06:25 AM IST)"
         },
         {
           "gmp_date": "28-12-2026",
@@ -1053,8 +1053,8 @@
           "total": "1.84",
           "lot_size": 153,
           "ipo_status": "C",
-          "last_updated": "28-Dec 23:37",
-          "last_updated_gmp": "28-Dec 23:37 (29-Dec-2026 03:26 AM IST)"
+          "last_updated": "29-Dec 6:02",
+          "last_updated_gmp": "29-Dec 6:02 (29-Dec-2026 06:25 AM IST)"
         },
         {
           "gmp_date": "28-12-2026",
@@ -1095,8 +1095,8 @@
           "total": "0.01",
           "lot_size": 103,
           "ipo_status": "C",
-          "last_updated": "28-Dec 23:34",
-          "last_updated_gmp": "28-Dec 23:34 (29-Dec-2026 03:26 AM IST)"
+          "last_updated": "29-Dec 5:55",
+          "last_updated_gmp": "29-Dec 5:55 (29-Dec-2026 06:25 AM IST)"
         },
         {
           "gmp_date": "28-12-2026",
@@ -1193,8 +1193,8 @@
           "total": "1.32",
           "lot_size": 1600,
           "ipo_status": "C",
-          "last_updated": "28-Dec 23:36",
-          "last_updated_gmp": "28-Dec 23:36 (29-Dec-2026 03:26 AM IST)"
+          "last_updated": "29-Dec 5:56",
+          "last_updated_gmp": "29-Dec 5:56 (29-Dec-2026 06:25 AM IST)"
         },
         {
           "gmp_date": "28-12-2026",
@@ -1235,8 +1235,8 @@
           "total": "37.55",
           "lot_size": 1600,
           "ipo_status": "O",
-          "last_updated": "28-Dec 23:37",
-          "last_updated_gmp": "28-Dec 23:37 (29-Dec-2026 03:26 AM IST)"
+          "last_updated": "29-Dec 6:02",
+          "last_updated_gmp": "29-Dec 6:02 (29-Dec-2026 06:25 AM IST)"
         },
         {
           "gmp_date": "28-12-2026",
