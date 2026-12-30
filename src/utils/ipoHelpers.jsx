@@ -151,6 +151,62 @@ export function formatNumberINR(value) {
   return num.toLocaleString('en-IN', { maximumFractionDigits: 2 });
 }
 
+export function parseOptionalNumber(val) {
+  if (val === undefined || val === null) return null;
+  const trimmed = String(val).trim();
+  if (
+    trimmed === '' ||
+    trimmed === '--' ||
+    trimmed === '-' ||
+    trimmed.toLowerCase() === 'na' ||
+    trimmed.toLowerCase() === 'n/a'
+  ) {
+    return null;
+  }
+  const num = Number(trimmed);
+  return Number.isFinite(num) ? num : null;
+}
+
+/**
+ * Extracts GMP & percentage from a `data-read/331` row while strictly
+ * distinguishing genuine `0` GMP (`"0"` / `"0.00"`) from missing/null/stripped fields.
+ */
+export function extractReportRowGmp(row = {}) {
+  const priceParsed = parseOptionalNumber(row['Price (₹)']);
+  const price = priceParsed !== null && priceParsed > 0 ? priceParsed : 0;
+  const pctParsed = parseOptionalNumber(row['~gmp_percent_calc']);
+  const maxGmpParsed = parseOptionalNumber(row['~max_gmp1']);
+
+  if (price > 0) {
+    if (pctParsed === null) {
+      return { hasValidGmp: false, gmp: null, gmpPct: null, price };
+    }
+    const gmp = Math.round(((price * pctParsed) / 100) * 2) / 2;
+    return { hasValidGmp: true, gmp, gmpPct: pctParsed, price };
+  }
+
+  // Price is TBA / 0: fall back to ~max_gmp1 only if explicitly present as a valid number
+  if (maxGmpParsed !== null) {
+    return {
+      hasValidGmp: true,
+      gmp: maxGmpParsed,
+      gmpPct: pctParsed ?? 0,
+      price: 0,
+    };
+  }
+
+  return { hasValidGmp: false, gmp: null, gmpPct: null, price: 0 };
+}
+
+/**
+ * Returns true if at least one row in `reportTableData` still provides
+ * usable `~gmp_percent_calc` or `~max_gmp1` fields.
+ */
+export function hasGmpFieldsInReport(rows = []) {
+  if (!Array.isArray(rows) || rows.length === 0) return false;
+  return rows.some((r) => extractReportRowGmp(r).hasValidGmp);
+}
+
 export function stripHtmlAndDecode(str = '') {
   if (!str) return '';
   return String(str)

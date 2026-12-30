@@ -12,6 +12,8 @@ import {
   countFireRating,
   toIpoSlug,
   isPlainLeftClick,
+  parseOptionalNumber,
+  extractReportRowGmp,
   FireRating,
 } from '../utils/ipoHelpers.jsx';
 
@@ -226,22 +228,18 @@ export default function GmpTrackerPage({
               dirMap.set(id, { ...existingItem, status: status || existingItem.status });
             }
 
-            const priceNum = parseFloat(row['Price (₹)']) || 0;
+            const gmpInfo = extractReportRowGmp(row);
+            const priceNum = gmpInfo.price;
             const lotNum = parseInt(row.Lot, 10) || 0;
-            const pctNum = parseFloat(row['~gmp_percent_calc']) || 0;
-            const maxGmpRaw = row['~max_gmp1'];
-            const maxGmpNum =
-              maxGmpRaw !== undefined && maxGmpRaw !== '' ? parseFloat(maxGmpRaw) : null;
+            const gmpNum = gmpInfo.gmp;
+            const pctNum = gmpInfo.gmpPct;
 
-            const gmpNum =
-              priceNum > 0
-                ? Math.round(((priceNum * pctNum) / 100) * 2) / 2
-                : maxGmpNum !== null && !Number.isNaN(maxGmpNum)
-                ? maxGmpNum
+            const estListing =
+              gmpInfo.hasValidGmp && priceNum > 0
+                ? Math.round((priceNum + gmpNum) * 100) / 100
                 : 0;
-
-            const estListing = priceNum > 0 ? Math.round((priceNum + gmpNum) * 100) / 100 : 0;
-            const estProfit = lotNum > 0 ? Math.round(gmpNum * lotNum) : 0;
+            const estProfit =
+              gmpInfo.hasValidGmp && lotNum > 0 ? Math.round(gmpNum * lotNum) : null;
             const rating = countFireRating(row['&#128293;Rating']);
             const subClean = stripHtmlAndDecode(row.Sub).replace(/x$/i, '').trim();
             const totalSub = subClean && subClean !== '-' ? subClean : '';
@@ -254,16 +252,17 @@ export default function GmpTrackerPage({
               category,
               status,
               isListed,
+              hasValidGmp: gmpInfo.hasValidGmp,
               openDate: isoToDdMmYyyy(row['~Srt_Open']),
               closeDate: isoToDdMmYyyy(row['~Srt_Close']),
               listingDate: listingDt,
               todayRecord: {
                 gmp_date: isListed ? listingDt || todayIst : todayIst,
                 max_ipo_price: priceNum > 0 ? String(priceNum) : '0',
-                gmp: String(gmpNum),
-                gmp_percent_calc: pctNum.toFixed(2),
+                gmp: gmpInfo.hasValidGmp ? String(gmpNum) : null,
+                gmp_percent_calc: gmpInfo.hasValidGmp ? pctNum.toFixed(2) : null,
                 estimated_listing_price: estListing > 0 ? String(estListing) : '0',
-                est_profit: lotNum > 0 ? String(estProfit) : '0',
+                est_profit: estProfit !== null ? String(estProfit) : null,
                 gmp_rating: rating,
                 total: totalSub,
                 lot_size: lotNum,
@@ -385,14 +384,19 @@ export default function GmpTrackerPage({
     const records = [...(saved?.records || [])];
 
     if (live?.todayRecord) {
-      if (!live.isListed) {
-        const idx = records.findIndex((r) => r.gmp_date === live.todayRecord.gmp_date);
-        if (idx >= 0) {
-          records[idx] = live.todayRecord;
-        } else {
-          records.unshift(live.todayRecord);
+      if (live.hasValidGmp) {
+        if (!live.isListed) {
+          const idx = records.findIndex((r) => r.gmp_date === live.todayRecord.gmp_date);
+          if (idx >= 0) {
+            records[idx] = live.todayRecord;
+          } else {
+            records.unshift(live.todayRecord);
+          }
+        } else if (records.length === 0) {
+          records.push(live.todayRecord);
         }
       } else if (records.length === 0) {
+        // Brand-new IPO with no archived history and missing/stripped live GMP fields -> show -- (N/A)
         records.push(live.todayRecord);
       }
     }
@@ -445,10 +449,11 @@ export default function GmpTrackerPage({
   }, [resolvedData, gmpRows]);
 
   const gmpStats = useMemo(() => {
-    if (!gmpRows.length) return { min: 0, max: 0 };
-    const nums = gmpRows.map((r) => parseFloat(r.gmp)).filter((n) => !Number.isNaN(n));
-    if (!nums.length) return { min: 0, max: 0 };
+    if (!gmpRows.length) return { hasStats: false, min: 0, max: 0 };
+    const nums = gmpRows.map((r) => parseOptionalNumber(r.gmp)).filter((n) => n !== null);
+    if (!nums.length) return { hasStats: false, min: 0, max: 0 };
     return {
+      hasStats: true,
       min: Math.min(...nums),
       max: Math.max(...nums),
     };
@@ -456,9 +461,11 @@ export default function GmpTrackerPage({
 
   const latestTrendLabel = useMemo(() => {
     if (!latestRow) return 'N/A';
+    const curr = parseOptionalNumber(latestRow.gmp);
+    if (curr === null) return 'N/A';
     if (gmpRows.length <= 1) return 'Initial';
-    const curr = parseFloat(latestRow.gmp) || 0;
-    const prev = parseFloat(gmpRows[1]?.gmp) || 0;
+    const prev = parseOptionalNumber(gmpRows[1]?.gmp);
+    if (prev === null) return 'Initial';
     if (curr > prev) return 'Upward';
     if (curr < prev) return 'Downward';
     return 'Stable';
@@ -548,7 +555,7 @@ export default function GmpTrackerPage({
                 id="ipo-name-search"
                 type="text"
                 className="text-input"
-                placeholder="Search company name (active & archived IPOs)..."
+                placeholder="Search company name..."
                 value={searchQuery}
                 onFocus={() => setDropdownOpen(true)}
                 onChange={(e) => {
@@ -743,20 +750,26 @@ export default function GmpTrackerPage({
 
                   <div className="kpi-box">
                     <div className="kpi-title">Latest GMP</div>
-                    <div
-                      className={`kpi-value ${
-                        parseFloat(latestRow.gmp) > 0
-                          ? 'val-pos'
-                          : parseFloat(latestRow.gmp) < 0
-                          ? 'val-neg'
-                          : ''
-                      }`}
-                    >
-                      ₹{formatNumberINR(latestRow.gmp)}{' '}
-                      <span style={{ fontSize: '0.86rem' }}>
-                        ({latestRow.gmp_percent_calc || '0.00'}%)
-                      </span>
-                    </div>
+                    {parseOptionalNumber(latestRow.gmp) === null ? (
+                      <div className="kpi-value" style={{ color: 'var(--text-muted)' }}>
+                        -- <span style={{ fontSize: '0.86rem' }}>(N/A)</span>
+                      </div>
+                    ) : (
+                      <div
+                        className={`kpi-value ${
+                          parseOptionalNumber(latestRow.gmp) > 0
+                            ? 'val-pos'
+                            : parseOptionalNumber(latestRow.gmp) < 0
+                            ? 'val-neg'
+                            : ''
+                        }`}
+                      >
+                        ₹{formatNumberINR(latestRow.gmp)}{' '}
+                        <span style={{ fontSize: '0.86rem' }}>
+                          ({latestRow.gmp_percent_calc ?? '0.00'}%)
+                        </span>
+                      </div>
+                    )}
                     <div className="kpi-sub">{latestRow.last_updated || latestRow.gmp_date}</div>
                   </div>
 
@@ -769,7 +782,11 @@ export default function GmpTrackerPage({
                     </div>
                     <div className="kpi-sub">
                       Est. Profit/Lot:{' '}
-                      <strong>₹{formatNumberINR(latestRow.est_profit || '0')}</strong>
+                      <strong>
+                        {parseOptionalNumber(latestRow.est_profit) !== null
+                          ? `₹${formatNumberINR(latestRow.est_profit)}`
+                          : '--'}
+                      </strong>
                     </div>
                   </div>
 
@@ -784,7 +801,9 @@ export default function GmpTrackerPage({
                   <div className="kpi-box">
                     <div className="kpi-title">GMP Range ({gmpRows.length} Days)</div>
                     <div className="kpi-value">
-                      ₹{formatNumberINR(gmpStats.min)} – ₹{formatNumberINR(gmpStats.max)}
+                      {gmpStats.hasStats
+                        ? `₹${formatNumberINR(gmpStats.min)} – ₹${formatNumberINR(gmpStats.max)}`
+                        : '--'}
                     </div>
                     <div className="kpi-sub">Trend: {latestTrendLabel}</div>
                   </div>
@@ -843,18 +862,22 @@ export default function GmpTrackerPage({
                   </thead>
                   <tbody>
                     {gmpRows.map((row, idx) => {
-                      const gmpNum = parseFloat(row.gmp) || 0;
-                      const pctStr = row.gmp_percent_calc || '0.00';
-                      const pctNum = parseFloat(pctStr) || 0;
-                      const profitNum = parseFloat(row.est_profit) || 0;
+                      const gmpParsed = parseOptionalNumber(row.gmp);
+                      const hasRowGmp = gmpParsed !== null;
+                      const gmpNum = gmpParsed ?? 0;
+                      const pctParsed = parseOptionalNumber(row.gmp_percent_calc);
+                      const pctStr = pctParsed !== null ? pctParsed.toFixed(2) : null;
+                      const pctNum = pctParsed ?? 0;
+                      const profitParsed = parseOptionalNumber(row.est_profit);
+                      const profitNum = profitParsed ?? 0;
                       const issuePriceNum = parseFloat(row.max_ipo_price) || 0;
                       const estListingNum = parseFloat(row.estimated_listing_price) || 0;
 
                       const prevRow = gmpRows[idx + 1];
-                      const prevGmpNum = prevRow ? parseFloat(prevRow.gmp) || 0 : null;
+                      const prevGmpNum = prevRow ? parseOptionalNumber(prevRow.gmp) : null;
 
                       const upDown =
-                        prevGmpNum === null
+                        !hasRowGmp || prevGmpNum === null
                           ? 'N'
                           : gmpNum > prevGmpNum
                           ? 'U'
@@ -869,14 +892,15 @@ export default function GmpTrackerPage({
                           ? { symbol: '▼', cls: 'dir-pill dir-down', label: 'Down' }
                           : { symbol: '─', cls: 'dir-pill dir-flat', label: 'Flat' };
 
-                      const computedTrend =
-                        prevGmpNum === null
-                          ? 'Initial'
-                          : gmpNum > prevGmpNum
-                          ? 'Upward'
-                          : gmpNum < prevGmpNum
-                          ? 'Downward'
-                          : 'Stable';
+                      const computedTrend = !hasRowGmp
+                        ? 'N/A'
+                        : prevGmpNum === null
+                        ? 'Initial'
+                        : gmpNum > prevGmpNum
+                        ? 'Upward'
+                        : gmpNum < prevGmpNum
+                        ? 'Downward'
+                        : 'Stable';
 
                       const badgesForRow = rowBadges[idx] || [];
                       const isLatest = idx === 0;
@@ -911,30 +935,38 @@ export default function GmpTrackerPage({
                           </td>
 
                           <td className="num">
-                            <span
-                              className={
-                                gmpNum > 0 ? 'val-pos' : gmpNum < 0 ? 'val-neg' : 'val-flat'
-                              }
-                            >
-                              ₹{formatNumberINR(row.gmp)}
-                            </span>
-                            <span className={dirInfo.cls} title={`Movement: ${dirInfo.label}`}>
-                              {dirInfo.symbol}
-                            </span>
+                            {!hasRowGmp ? (
+                              <span style={{ color: 'var(--text-muted)' }}>-- (N/A)</span>
+                            ) : (
+                              <>
+                                <span
+                                  className={
+                                    gmpNum > 0 ? 'val-pos' : gmpNum < 0 ? 'val-neg' : 'val-flat'
+                                  }
+                                >
+                                  ₹{formatNumberINR(row.gmp)}
+                                </span>
+                                <span className={dirInfo.cls} title={`Movement: ${dirInfo.label}`}>
+                                  {dirInfo.symbol}
+                                </span>
+                              </>
+                            )}
                           </td>
 
                           <td className="num">
-                            {estListingNum > 0 ? (
+                            {hasRowGmp && estListingNum > 0 ? (
                               <>
                                 <strong>₹{formatNumberINR(row.estimated_listing_price)}</strong>{' '}
-                                <span
-                                  className={
-                                    pctNum > 0 ? 'val-pos' : pctNum < 0 ? 'val-neg' : 'val-flat'
-                                  }
-                                  style={{ fontSize: '0.8rem' }}
-                                >
-                                  ({pctStr}%)
-                                </span>
+                                {pctStr !== null && (
+                                  <span
+                                    className={
+                                      pctNum > 0 ? 'val-pos' : pctNum < 0 ? 'val-neg' : 'val-flat'
+                                    }
+                                    style={{ fontSize: '0.8rem' }}
+                                  >
+                                    ({pctStr}%)
+                                  </span>
+                                )}
                               </>
                             ) : (
                               '--'
@@ -943,10 +975,16 @@ export default function GmpTrackerPage({
 
                           <td
                             className={`num ${
-                              profitNum > 0 ? 'val-pos' : profitNum < 0 ? 'val-neg' : 'val-flat'
+                              hasRowGmp && profitParsed !== null
+                                ? profitNum > 0
+                                  ? 'val-pos'
+                                  : profitNum < 0
+                                  ? 'val-neg'
+                                  : 'val-flat'
+                                : ''
                             }`}
                           >
-                            {Number(row.lot_size) > 0
+                            {hasRowGmp && Number(row.lot_size) > 0 && profitParsed !== null
                               ? `₹${formatNumberINR(row.est_profit)}`
                               : '--'}
                           </td>

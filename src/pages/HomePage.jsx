@@ -11,6 +11,7 @@ import {
   parseNumericSize,
   toIpoSlug,
   isPlainLeftClick,
+  extractReportRowGmp,
   FireRating,
 } from '../utils/ipoHelpers.jsx';
 
@@ -95,19 +96,7 @@ export default function HomePage({
           const rating = countFireRating(r['&#128293;Rating']);
           const sub = stripHtmlAndDecode(r.Sub) || '-';
           const ipoSize = stripHtmlAndDecode(r['IPO Size']) || '-';
-          const priceNum = parseFloat(r['Price (₹)']) || 0;
-          const pctCalc = parseFloat(r['~gmp_percent_calc']) || 0;
-          const maxGmpRaw = r['~max_gmp1'];
-          const maxGmpNum =
-            maxGmpRaw !== undefined && maxGmpRaw !== '' ? parseFloat(maxGmpRaw) : null;
-
-          // Compute rupee GMP directly from the single `all` response
-          const gmpVal =
-            priceNum > 0
-              ? Math.round(((priceNum * pctCalc) / 100) * 2) / 2
-              : maxGmpNum !== null && !Number.isNaN(maxGmpNum)
-              ? maxGmpNum
-              : null;
+          const gmpInfo = extractReportRowGmp(r);
 
           return {
             id,
@@ -131,8 +120,8 @@ export default function HomePage({
             srtAllotment: r['~Srt_BoA_Dt'] || '',
             srtUpdated: parseUpdatedTimestamp(r['Updated-On']),
             highlightRaw: r['~Highlight_Row'] || '',
-            gmp: gmpVal,
-            gmpPct: pctCalc,
+            gmp: gmpInfo.hasValidGmp ? gmpInfo.gmp : null,
+            gmpPct: gmpInfo.hasValidGmp ? gmpInfo.gmpPct : null,
           };
         });
 
@@ -437,8 +426,8 @@ export default function HomePage({
 
                         {/* 2. GMP (Current Price + Percentage from single `all` call) */}
                         <td className="right nowrap">
-                          {row.gmp === null ? (
-                            <span style={{ color: 'var(--text-muted)' }}>--</span>
+                          {row.gmp === null || row.gmpPct === null ? (
+                            <span style={{ color: 'var(--text-muted)' }}>-- (N/A)</span>
                           ) : (
                             <span className={gmpColorCls}>
                               ₹{formatNumberINR(row.gmp)}{' '}
