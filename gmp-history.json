@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T15:53:35.139Z",
+  "updatedAt": "2026-12-31T19:28:35.075Z",
   "ipos": {
     "1614": {
       "id": "1614",
@@ -203,6 +203,20 @@
       "category": "Mainboard",
       "records": [
         {
+          "gmp_date": "01-01-2027",
+          "max_ipo_price": "265",
+          "gmp": "1.5",
+          "gmp_percent_calc": "0.66",
+          "estimated_listing_price": "266.5",
+          "est_profit": "84",
+          "gmp_rating": 1,
+          "total": "12.2",
+          "lot_size": 56,
+          "ipo_status": "C",
+          "last_updated": "31-Dec 23:37",
+          "last_updated_gmp": "31-Dec 23:37 (01-Jan-2027 12:58 AM IST)"
+        },
+        {
           "gmp_date": "31-12-2026",
           "max_ipo_price": "265",
           "gmp": "1.5",
@@ -328,6 +342,20 @@
       "name": "Shriram Food Industry",
       "category": "Mainboard",
       "records": [
+        {
+          "gmp_date": "01-01-2027",
+          "max_ipo_price": "57",
+          "gmp": "0",
+          "gmp_percent_calc": "0.00",
+          "estimated_listing_price": "57",
+          "est_profit": "0",
+          "gmp_rating": 0,
+          "total": "12.53",
+          "lot_size": 260,
+          "ipo_status": "C",
+          "last_updated": "31-Dec 23:37",
+          "last_updated_gmp": "31-Dec 23:37 (01-Jan-2027 12:58 AM IST)"
+        },
         {
           "gmp_date": "31-12-2026",
           "max_ipo_price": "57",
@@ -483,6 +511,20 @@
       "category": "Mainboard",
       "records": [
         {
+          "gmp_date": "01-01-2027",
+          "max_ipo_price": "106",
+          "gmp": "2.5",
+          "gmp_percent_calc": "2.36",
+          "estimated_listing_price": "108.5",
+          "est_profit": "353",
+          "gmp_rating": 1,
+          "total": "6.09",
+          "lot_size": 141,
+          "ipo_status": "C",
+          "last_updated": "31-Dec 23:37",
+          "last_updated_gmp": "31-Dec 23:37 (01-Jan-2027 12:58 AM IST)"
+        },
+        {
           "gmp_date": "31-12-2026",
           "max_ipo_price": "106",
           "gmp": "2.5",
@@ -552,6 +594,20 @@
       "name": "Sobo Films Holdings",
       "category": "SME",
       "records": [
+        {
+          "gmp_date": "01-01-2027",
+          "max_ipo_price": "81",
+          "gmp": "1",
+          "gmp_percent_calc": "1.23",
+          "estimated_listing_price": "82",
+          "est_profit": "1600",
+          "gmp_rating": 1,
+          "total": "1.44",
+          "lot_size": 1600,
+          "ipo_status": "C",
+          "last_updated": "31-Dec 5:55",
+          "last_updated_gmp": "31-Dec 5:55 (01-Jan-2027 12:58 AM IST)"
+        },
         {
           "gmp_date": "31-12-2026",
           "max_ipo_price": "81",
@@ -1211,6 +1267,20 @@
       "category": "Mainboard",
       "records": [
         {
+          "gmp_date": "01-01-2027",
+          "max_ipo_price": "145",
+          "gmp": "0",
+          "gmp_percent_calc": "0.00",
+          "estimated_listing_price": "145",
+          "est_profit": "0",
+          "gmp_rating": 0,
+          "total": "0.01",
+          "lot_size": 103,
+          "ipo_status": "C",
+          "last_updated": "31-Dec 9:29",
+          "last_updated_gmp": "31-Dec 9:29 (01-Jan-2027 12:58 AM IST)"
+        },
+        {
           "gmp_date": "31-12-2026",
           "max_ipo_price": "145",
           "gmp": "0",
@@ -1393,6 +1463,20 @@
       "category": "SME",
       "records": [
         {
+          "gmp_date": "01-01-2027",
+          "max_ipo_price": "125",
+          "gmp": "0",
+          "gmp_percent_calc": "0.00",
+          "estimated_listing_price": "125",
+          "est_profit": "0",
+          "gmp_rating": 0,
+          "total": "",
+          "lot_size": 1000,
+          "ipo_status": "U",
+          "last_updated": "31-Dec 23:35",
+          "last_updated_gmp": "31-Dec 23:35 (01-Jan-2027 12:58 AM IST)"
+        },
+        {
           "gmp_date": "31-12-2026",
           "max_ipo_price": "125",
           "gmp": "0",
@@ -1420,6 +1504,20 @@
       "name": "Conceptia Technologies",
       "category": "SME",
       "records": [
+        {
+          "gmp_date": "01-01-2027",
+          "max_ipo_price": "81",
+          "gmp": "52",
+          "gmp_percent_calc": "64.20",
+          "estimated_listing_price": "133",
+          "est_profit": "83200",
+          "gmp_rating": 5,
+          "total": "1037.57",
+          "lot_size": 1600,
+          "ipo_status": "C",
+          "last_updated": "31-Dec 23:37",
+          "last_updated_gmp": "31-Dec 23:37 (01-Jan-2027 12:58 AM IST)"
+        },
         {
           "gmp_date": "31-12-2026",
           "max_ipo_price": "81",
