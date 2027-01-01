@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01T12:11:27.272Z",
+  "updatedAt": "2027-01-01T16:15:23.961Z",
   "ipos": {
     "1614": {
       "id": "1614",
@@ -213,8 +213,8 @@
           "total": "12.2",
           "lot_size": 56,
           "ipo_status": "C",
-          "last_updated": "1-Jan 17:37",
-          "last_updated_gmp": "1-Jan 17:37 (01-Jan-2027 05:41 PM IST)"
+          "last_updated": "1-Jan 21:37",
+          "last_updated_gmp": "1-Jan 21:37 (01-Jan-2027 09:45 PM IST)"
         },
         {
           "gmp_date": "31-12-2026",
@@ -353,8 +353,8 @@
           "total": "12.53",
           "lot_size": 260,
           "ipo_status": "C",
-          "last_updated": "1-Jan 17:37",
-          "last_updated_gmp": "1-Jan 17:37 (01-Jan-2027 05:41 PM IST)"
+          "last_updated": "1-Jan 21:37",
+          "last_updated_gmp": "1-Jan 21:37 (01-Jan-2027 09:45 PM IST)"
         },
         {
           "gmp_date": "31-12-2026",
@@ -521,8 +521,8 @@
           "total": "6.09",
           "lot_size": 141,
           "ipo_status": "C",
-          "last_updated": "1-Jan 17:37",
-          "last_updated_gmp": "1-Jan 17:37 (01-Jan-2027 05:41 PM IST)"
+          "last_updated": "1-Jan 21:37",
+          "last_updated_gmp": "1-Jan 21:37 (01-Jan-2027 09:45 PM IST)"
         },
         {
           "gmp_date": "31-12-2026",
@@ -1473,8 +1473,8 @@
           "total": "",
           "lot_size": 1000,
           "ipo_status": "U",
-          "last_updated": "1-Jan 17:30",
-          "last_updated_gmp": "1-Jan 17:30 (01-Jan-2027 05:41 PM IST)"
+          "last_updated": "1-Jan 21:36",
+          "last_updated_gmp": "1-Jan 21:36 (01-Jan-2027 09:45 PM IST)"
         },
         {
           "gmp_date": "31-12-2026",
@@ -1515,8 +1515,8 @@
           "total": "1037.57",
           "lot_size": 1600,
           "ipo_status": "C",
-          "last_updated": "1-Jan 17:37",
-          "last_updated_gmp": "1-Jan 17:37 (01-Jan-2027 05:41 PM IST)"
+          "last_updated": "1-Jan 21:37",
+          "last_updated_gmp": "1-Jan 21:37 (01-Jan-2027 09:45 PM IST)"
         },
         {
           "gmp_date": "31-12-2026",
